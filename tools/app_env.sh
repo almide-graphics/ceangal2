@@ -40,7 +40,9 @@ app_build_dir() {
   rm -rf "$build"; mkdir -p "$build"
   entry_dir="$(dirname "$APP_ENTRY")"
   ln -s "$APP_DIR/$entry_dir" "$build/$entry_dir"
-  [ -n "$APP_NATIVE_DIR" ] && ln -s "$APP_NATIVE_DIR" "$build/native"
+  # An app with its own native modules grants them too ("." is this package).
+  local own=""
+  [ -n "$APP_NATIVE_DIR" ] && { ln -s "$APP_NATIVE_DIR" "$build/native"; own=', "."'; }
   cat > "$build/almide.toml" <<TOML
 [package]
 name = "$APP_KEY"
@@ -51,7 +53,10 @@ ceangal = { path = "$sdk/ceangal" }
 snaidhm = { path = "$sdk/snaidhm" }
 
 [permissions]
-native = ["ceangal", "snaidhm"]
+native = ["ceangal", "snaidhm"$own]
+
+[permissions.of.ceangal]
+native = ["snaidhm"$own]
 
 [native-deps]
 $APP_NATIVE_DEPS

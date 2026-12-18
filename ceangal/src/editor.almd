@@ -1048,7 +1048,6 @@ let keep_key = key
 let keep_text = text
 let keep_focused = ui.is_focused
 let keep_visible_text = visible_text
-let keep_with_role = with_role
 
 // A code editor (multi-line) view. `get` / `set` read and write the state.
 pub fn view(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.View = with_role(key, get, set, th, 14)

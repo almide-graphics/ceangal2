@@ -234,9 +234,11 @@ pub fn focus(key: String) -> Unit = {
   if key != focus_key then {
     let old = find_key(focus_key)
     focus_key = key
-    if old >= 0 then frame_views[old].on_focus(false) else ()
+    if old >= 0 then { let fv = frame_views[old]
+      fv.on_focus(false) } else ()
     let cur = find_key(key)
-    if cur >= 0 then frame_views[cur].on_focus(true) else ()
+    if cur >= 0 then { let fv = frame_views[cur]
+      fv.on_focus(true) } else ()
     invalidate()
   } else ()
 }
@@ -379,7 +381,10 @@ effect fn dispatch_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float
   else if kind == 7 then {
     let t = event_string()!
     let fi = find_key(focus_key)
-    let by_view = fi >= 0 and frame_views[fi].on_text(a, t, b)!
+    let by_view = if fi >= 0 then {
+      let fv = frame_views[fi]
+      fv.on_text(a, t, b)!
+    } else false
     let handled = by_view or current.on_text(a, t)!
     if handled then invalidate() else ()
     if handled then 1 else 0
@@ -411,8 +416,12 @@ effect fn key(phase: Int, code: Int, mods: Int) -> Bool = {
   // App shortcuts (Cmd/Ctrl+…) win over the focused widget, except the
   // editing ones a text widget owns (select all, copy, cut, undo, redo).
   let editing = code == 20 or code == 21 or code == 23 or code == 24 or code == 25
-  var handled = is_shortcut(mods) and not editing and current.on_key(phase, code, mods)!
-  if not handled then handled = fi >= 0 and frame_views[fi].on_key(phase, code, mods)! else ()
+  var handled = false
+  if is_shortcut(mods) and not editing then handled = current.on_key(phase, code, mods)! else ()
+  if not handled and fi >= 0 then {
+    let fv = frame_views[fi]
+    handled = fv.on_key(phase, code, mods)!
+  } else ()
   if not handled then handled = current.on_key(phase, code, mods)! else ()
   if not handled and phase != 1 and code == 2 then {
     cycle_focus(has_shift(mods))
@@ -428,7 +437,8 @@ effect fn key(phase: Int, code: Int, mods: Int) -> Bool = {
     if c >= 0 and fi < list.len(frame_rects) then {
       let r = frame_rects[fi]
       context_touch = false
-      frame_views[c].on_context(r.x + 8.0, r.y + r.h)
+      let fc = frame_views[c]
+      fc.on_context(r.x + 8.0, r.y + r.h)
       handled = true
     } else ()
   } else ()
@@ -457,7 +467,8 @@ fn wheel(x: Float, y: Float, dx: Float, dy: Float, unit: Int) -> Bool = {
     true
   } else {
     let r = frame_rects[target]
-    let handled = frame_views[target].on_wheel(x - r.x, y - r.y, dx * k, dy * k)
+    let ft = frame_views[target]
+    let handled = ft.on_wheel(x - r.x, y - r.y, dx * k, dy * k)
     if handled then invalidate() else ()
     handled
   }
@@ -636,11 +647,17 @@ fn emit_a11y() -> Unit = {
 effect fn a11y_action(id: Int, action: Int) -> Bool = {
   let i = id - 1
   if i < 0 or i >= list.len(frame_views) then false
-  else if action == 1 and frame_views[i].clickable then { frame_views[i].on_click()!; invalidate(); true }
+  else if action == 1 and frame_views[i].clickable then {
+    let fv = frame_views[i]
+    fv.on_click()!
+    invalidate()
+    true
+  }
   else if action == 2 and frame_views[i].focusable then { focus(frame_views[i].key); true }
   // increment / decrement (a slider): as the Right / Left arrow keys
   else if action == 3 or action == 4 then {
-    let done = frame_views[i].on_key(0, if action == 3 then 11 else 10, 0)!
+    let fv = frame_views[i]
+    let done = fv.on_key(0, if action == 3 then 11 else 10, 0)!
     if done then invalidate() else ()
     done
   }
@@ -1186,7 +1203,8 @@ fn fire_long_press() -> Unit =
       pressed = -1
       pressed_key = ""
       context_touch = true
-      frame_views[c].on_context(lp_x, lp_y)
+      let fc = frame_views[c]
+      fc.on_context(lp_x, lp_y)
       dirty = true
     } else lp_id = -1
   } else ()
@@ -1196,7 +1214,8 @@ effect fn pointer_target(phase: Int, id: Int, x: Float, y: Float, buttons: Int, 
   if id == 0 and phase == 0 and int.band(buttons, 2) != 0 and context_at(x, y) >= 0 then {
     right_swallow = true
     context_touch = false
-    frame_views[context_at(x, y)].on_context(x, y)
+    let fc = frame_views[context_at(x, y)]
+    fc.on_context(x, y)
     invalidate()
     true
   } else if right_swallow and id == 0 and phase == 2 then { right_swallow = false; true }
