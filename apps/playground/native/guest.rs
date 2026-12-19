@@ -204,10 +204,10 @@ impl Session {
         crate::guest_abi::link(&mut linker).map_err(|e| e.to_string())?;
         crate::pg_wasi::link(&mut linker, &module).map_err(|e| e.to_string())?;
         let instance = linker.instantiate_and_start(&mut store, &module).map_err(|e| e.to_string())?;
-        let event = instance.get_typed_func::<(i64, i64, i64, f64, f64, f64, f64), i64>(&store, "ceangal_event").map_err(|e| e.to_string())?;
+        let event = instance.get_typed_func::<(i64, i64, i64, f64, f64, f64, f64), i64>(&store, "almide_ui_event").map_err(|e| e.to_string())?;
         let ctx = Rc::new(RefCell::new(GpuContext::new()));
         let mut s = Session { run_id, store, event, ctx, size: (0.0, 0.0, 1.0), animating: false, tex: 0, tex_px: (0, 0), started_at: crate::sys::now_ms() };
-        // main(): sets up the ceangal app (and returns; the host drives it).
+        // main(): sets up the Almide UI app (and returns; the host drives it).
         if let Ok(start) = instance.get_typed_func::<(), ()>(&s.store, "_start") {
             s.store.set_fuel(FUEL_PER_EVENT).ok();
             let ctx = s.ctx.clone();

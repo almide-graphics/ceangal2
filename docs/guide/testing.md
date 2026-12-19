@@ -17,10 +17,10 @@ not "Buy milk"
 ```
 
 ```sh
-ceangal test            # every tests/*.test, on the web build and the native build
-ceangal test web        # only the web build, in headless Chrome
-ceangal test native     # only the native build, headless (no window)
-ceangal test tests/tasks.test
+almdui test            # every tests/*.test, on the web build and the native build
+almdui test web        # only the web build, in headless Chrome
+almdui test native     # only the native build, headless (no window)
+almdui test tests/tasks.test
 ```
 
 | step | |
@@ -61,8 +61,8 @@ text, so `see "Volume = 40"` works.
 
 ## In CI
 
-`.github/workflows/app.yml` runs `ceangal test web` in its web job and
-`ceangal test native` in its macOS job when the app has tests. `ceangal
+`.github/workflows/app.yml` runs `almdui test web` in its web job and
+`almdui test native` in its macOS job when the app has tests. `Almide UI
 new` writes `tests/count.test` for the counter it starts with.
 
 ## What runs where

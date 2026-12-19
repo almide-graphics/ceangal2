@@ -1,14 +1,14 @@
-# ceangal guide
+# Almide UI guide
 
-ceangal builds one Almide program into an app for the web, iOS, macOS,
+Almide UI builds one Almide program into an app for the web, iOS, macOS,
 Android, Windows and Linux, ready for each platform's store.
 
 1. [Getting started](getting-started.md): install, make an app, run it
    everywhere.
 2. [Building UI](ui.md): views, layout, input, text fields, scrolling,
    accessibility, storage and HTTP.
-3. [`ceangal.toml`](ceangal-toml.md): every setting of an app.
-4. [The `ceangal` CLI](cli.md): every command, and the environment the
+3. [`almide-ui.toml`](almide-ui-toml.md): every setting of an app.
+4. [The `almdui` CLI](cli.md): every command, and the environment the
    build scripts use.
 5. [Testing](testing.md): tests that tap, type and check what is on
    screen, on the web build and the native build.

@@ -6,7 +6,7 @@ export async function options({ base = new URL(".", import.meta.url).href } = {}
   return {
     wasm: `${base}services.wasm`,
     assets: Object.fromEntries(list.map((p) => [p, `${base}assets/${p}`])),
-    appId: "dev.almide.ceangal.services",
+    appId: "dev.almide.ui.services",
     extensions: [(host) => ({
       twice: {
         int: (n) => n * 2n,

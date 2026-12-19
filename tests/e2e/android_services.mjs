@@ -1,6 +1,6 @@
 // tests/apps/services on an Android device or emulator: what TalkBack sees
 // (the AccessKit tree, read through uiautomator like any accessibility
-// service), a file saved by ceangal.save_file landing in the shared
+// service), a file saved by almide_ui.save_file landing in the shared
 // Downloads folder (MediaStore), the clipboard write reaching the system, and
 // open_text_file through the system picker (cancelled, then that file picked).
 //   node tests/e2e/android_services.mjs [apk]
@@ -24,10 +24,10 @@ const adb = (...a) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const apk = process.argv[2] || "tests/apps/services/build/android/services.apk";
-const pkg = "dev.almide.ceangal.services";
+const pkg = "dev.almide.ui.services";
 
 function tree() {
-  const lines = adb("logcat", "-d", "-s", "ceangal").split("\n").map((l) => l.replace(/^.*?ceangal\s*:\s?/, ""));
+  const lines = adb("logcat", "-d", "-s", "almide_ui").split("\n").map((l) => l.replace(/^.*?almide_ui\s*:\s?/, ""));
   const start = lines.findLastIndex((l) => l.startsWith("a11y-begin"));
   if (start < 0) return null;
   const scale = Number(lines[start].split(" ")[1]);
@@ -88,7 +88,7 @@ try {
   // the on-screen keyboard even with a hardware one attached (CI's emulator has
   // one: Gboard then shows only a strip, and the app sees no keyboard)
   adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1");
-  adb("shell", "setprop", "debug.ceangal.a11y", "1");
+  adb("shell", "setprop", "debug.almide_ui.a11y", "1");
   adb("shell", "rm", "-f", "/sdcard/Download/services.txt");
   adb("shell", "am", "force-stop", pkg);
   adb("logcat", "-c");
@@ -110,7 +110,7 @@ try {
   await tap("Export");
   await until((t) => t.nodes.some((n) => n.label.startsWith("file 200 ")), "the save's answer");
   const saved = adb("shell", "cat", "/sdcard/Download/services.txt");
-  if (saved.trim() !== "exported by ceangal") throw new Error(`Downloads/services.txt holds ${JSON.stringify(saved)}`);
+  if (saved.trim() !== "exported by almide_ui") throw new Error(`Downloads/services.txt holds ${JSON.stringify(saved)}`);
   console.log("ok   save_file wrote Download/services.txt (MediaStore)");
 
   // (filtered on the device; adbd logs the command itself, which is not one)
@@ -132,7 +132,7 @@ try {
   await tap("Open");
   await pickerUp();
   await pickFile("services.txt");
-  await until((t) => t.nodes.some((n) => n.label === "file 200 exported by ceangal"), "the picked file's contents");
+  await until((t) => t.nodes.some((n) => n.label === "file 200 exported by almide_ui"), "the picked file's contents");
   console.log("ok   open_text_file: services.txt picked in the system picker, its bytes returned");
   ok = true;
 } catch (e) {

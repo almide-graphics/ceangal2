@@ -1,8 +1,8 @@
 // A small HTML renderer for the Visual tab: the block and inline elements a
 // program typically prints (h1–h6, p, ul/ol/li, pre/code, blockquote, hr,
-// br, strong/b, em/i, a) become ceangal views. Unknown tags keep their text.
+// br, strong/b, em/i, a) become Almide UI views. Unknown tags keep their text.
 
-import ceangal.view as v
+import almide_ui.view as v
 import snaidhm
 
 type HNode = | Text(String) | El(String, List[HNode])

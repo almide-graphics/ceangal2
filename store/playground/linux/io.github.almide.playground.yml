@@ -18,13 +18,13 @@ finish-args:
   - --share=network
   # API keys go to the Secret Service (keyring)
   - --talk-name=org.freedesktop.secrets
-  - --env=CEANGAL_ASSETS=/app/share/almide-playground/assets
+  - --env=ALMIDE_UI_ASSETS=/app/share/almide-playground/assets
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:
     CARGO_HOME: /run/build/almide-playground/cargo
     CARGO_NET_OFFLINE: 'true'
-    CEANGAL_APP_ID: io.github.almide.playground
+    ALMIDE_UI_APP_ID: io.github.almide.playground
 modules:
   - name: almide-playground
     buildsystem: simple

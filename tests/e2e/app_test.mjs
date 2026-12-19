@@ -1,6 +1,6 @@
-// `ceangal test web`: an app's tests (tests/*.test) against its web build
+// `almdui test web`: an app's tests (tests/*.test) against its web build
 // in headless Chrome. The steps and their meaning are the native runner's
-// (ceangal/native/host.rs, `ceangal test native`): views are found by their
+// (almide_ui/native/host.rs, `almdui test native`): views are found by their
 // accessible labels, as a screen reader and a user see them.
 //   node tests/e2e/app_test.mjs <web dir> <file.test>… [--shots DIR] [--size WxH]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,7 +30,7 @@ let failed = 0;
 for (const file of files) {
   const page = await launch({ width, height });
   const ev = (e) => page.eval(e);
-  const nodes = () => ev(`[...document.querySelectorAll("[data-ceangal-a11y] [aria-label]")].map((e) => { const r = e.getBoundingClientRect(); return { label: e.getAttribute("aria-label"), value: e.getAttribute("aria-valuetext") || "", x: r.left + r.width / 2, y: r.top + r.height / 2 }; })`).catch(() => []);
+  const nodes = () => ev(`[...document.querySelectorAll("[data-almide-ui-a11y] [aria-label]")].map((e) => { const r = e.getBoundingClientRect(); return { label: e.getAttribute("aria-label"), value: e.getAttribute("aria-valuetext") || "", x: r.left + r.width / 2, y: r.top + r.height / 2 }; })`).catch(() => []);
   const texts = async () => (await nodes()).map((n) => (n.value ? `${n.label} = ${n.value}` : n.label));
   const until = async (fn, ms = 5000) => { const t0 = Date.now(); for (;;) { if (await fn()) return true; if (Date.now() - t0 > ms) return false; await sleep(50); } };
   const shot = async (name) => writeFileSync(join(shots, name), await page.screenshot());

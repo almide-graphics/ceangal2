@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ceangal/src/emoji_data.almd: which code points are emoji by
+"""Generate almide_ui/src/emoji_data.almd: which code points are emoji by
 default (Emoji_Presentation) and which can become emoji
 (Extended_Pictographic), from Unicode's emoji-data.txt.
 
@@ -50,7 +50,7 @@ def main():
     pres = ranges(src, "Emoji_Presentation")
     pict = ranges(src, "Extended_Pictographic")
     text = render(pres, pict)
-    dst = os.path.join(ROOT, "ceangal", "src", "emoji_data.almd")
+    dst = os.path.join(ROOT, "almide_ui", "src", "emoji_data.almd")
     open(dst, "w").write(text)
     print(f"{os.path.relpath(dst, ROOT)}: {len(pres)} + {len(pict)} ranges")
 

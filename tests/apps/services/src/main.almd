@@ -4,10 +4,10 @@
 // web/boot.js), the second from a bundled asset.
 
 import ffi
-import ceangal
-import ceangal.view as v
-import ceangal.storage as storage
-import ceangal.http as http
+import almide_ui
+import almide_ui.view as v
+import almide_ui.storage as storage
+import almide_ui.http as http
 import snaidhm
 
 @extern(wasm, "twice", "int")
@@ -41,9 +41,9 @@ fn result(id: Int, status: Int, body: Bytes) -> Unit =
   else if id == file_req then file_status = "file " + int.to_string(status) + " " + bytes.to_string_lossy(body)
   else ()
 
-fn export() -> Unit = { file_req = ceangal.save_file("services.txt", bytes.from_string("exported by ceangal")) }
-fn open_file() -> Unit = { file_req = ceangal.open_text_file() }
-fn copy() -> Unit = ceangal.copy_text("copied by ceangal")
+fn export() -> Unit = { file_req = almide_ui.save_file("services.txt", bytes.from_string("exported by almide_ui")) }
+fn open_file() -> Unit = { file_req = almide_ui.open_text_file() }
+fn copy() -> Unit = almide_ui.copy_text("copied by Almide UI")
 let keep_export = export
 let keep_open_file = open_file
 let keep_copy = copy
@@ -54,7 +54,7 @@ effect fn save() -> Unit = {
   shown = (storage.get("note")! ?? "?") + "+" + (storage.secret_get("token")! ?? "?")
   storage.remove("note")
   storage.secret_remove("token")
-  ceangal.set_title("Saved")
+  almide_ui.set_title("Saved")
   req = http.get("https://example.com/")
 }
 
@@ -76,14 +76,14 @@ fn view() -> v.View =
     v.text("Save") |> v.px(16.0) |> v.py(8.0) |> v.bg(snaidhm.hex(0xDDDDDD)) |> v.on_click(() => save()!) |> v.role(3) |> v.label("Save"),
   ]) |> v.gap(12.0) |> v.padding(24.0)
 
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 
 // `result` goes in as a lambda: a top-level fn value with a Bytes
 // parameter does not compile natively (almide/almide#3419).
 effect fn main() -> Unit = {
-  bundled = "asset: " + (ceangal.asset_text("data/words.txt")! ?? "missing")
+  bundled = "asset: " + (almide_ui.asset_text("data/words.txt")! ?? "missing")
   shown = storage.get("note")! ?? "none"
-  ceangal.run(ceangal.app(view) |> ceangal.on_result((id, s, b) => result(id, s, b)) |> ceangal.background(snaidhm.hex(0xFFFFFF)))
+  almide_ui.run(almide_ui.app(view) |> almide_ui.on_result((id, s, b) => result(id, s, b)) |> almide_ui.background(snaidhm.hex(0xFFFFFF)))
 }

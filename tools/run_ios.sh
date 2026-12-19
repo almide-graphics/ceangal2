@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# `ceangal run ios`: build the app for the simulator, boot one (IOS_SIM,
+# `almdui run ios`: build the app for the simulator, boot one (IOS_SIM,
 # default the first available iPhone), install and launch it.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

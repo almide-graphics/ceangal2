@@ -1,6 +1,6 @@
 # Stores and signing
 
-`ceangal build <target>` makes each store's package. Without signing keys
+`almdui build <target>` makes each store's package. Without signing keys
 the packages are built anyway (unsigned, or with a debug key) and checked
 as far as each store's checks run without an account, so CI shows from
 the first commit whether the app will pass. Uploading needs the keys
@@ -15,7 +15,7 @@ app:
 store/
   icon-1024.png          the master icon (from [app] icon, or hand-made)
   ios/ macos/ android/ windows/ linux/ web/
-                         every size each platform wants (`ceangal icons`)
+                         every size each platform wants (`almdui icons`)
   play-icon-512.png      Google Play's listing icon
   linux/<linux id>.metainfo.xml, .desktop, .yml
                          Flathub's files (generated when absent)
@@ -23,7 +23,7 @@ store/
                          listing texts: yours to write; the stores ask for them
 ```
 
-`ceangal icons` (and every build) writes the icons that are missing.
+`almdui icons` (and every build) writes the icons that are missing.
 Files already there are kept, so you can replace any size with a
 hand-drawn one. The playground's store directory
 ([store/playground](../../store/playground)) is a complete example,
@@ -32,7 +32,7 @@ including a privacy policy, a listing and Play's data-safety answers.
 ## Versions
 
 `[app] version` is what people see. `[app] build` must go up with every
-upload to App Store Connect and Play. Change both in `ceangal.toml`.
+upload to App Store Connect and Play. Change both in `almide-ui.toml`.
 
 ## Signing
 
@@ -78,7 +78,7 @@ base64 -i upload.jks | pbcopy     # → the ANDROID_KEYSTORE_B64 secret
 ```
 
 Play App Signing holds the real signing key. The `.aab` from
-`ceangal build android` is what you upload. A new personal account
+`almdui build android` is what you upload. A new personal account
 (not an organization's) must run a closed test with at least 12 testers
 for 14 days before its first production release.
 

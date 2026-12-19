@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# The playground's compiler for the web build (ceangal.toml `[web] prebuild`):
+# The playground's compiler for the web build (almide-ui.toml `[web] prebuild`):
 # the Almide compiler service as wasm-bindgen output in $WEB_OUT/compiler.
 #   SKIP_COMPILER=1   reuse out/compiler-pkg when it is there
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-pkg="$CEANGAL_SDK/out/compiler-pkg"
+pkg="$ALMIDE_UI_SDK/out/compiler-pkg"
 # rustup's cargo first: a distro cargo usually lacks the wasm32 target.
 cargo="${CARGO:-$([ -x "$HOME/.cargo/bin/cargo" ] && echo "$HOME/.cargo/bin/cargo" || command -v cargo)}"
 bindgen="${WASM_BINDGEN:-$([ -x "$HOME/.cargo/bin/wasm-bindgen" ] && echo "$HOME/.cargo/bin/wasm-bindgen" || command -v wasm-bindgen)}"

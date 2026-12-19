@@ -1,6 +1,6 @@
-// Expected results for ceangal.color (ceangal/src/color_test.almd), recorded
+// Expected results for almide_ui.color (almide_ui/src/color_test.almd), recorded
 // from tinycolor2 1.6.0 (MIT) used as an oracle only: its code is not part of
-// this repository, and ceangal.color was written from the behaviour these
+// this repository, and almide_ui.color was written from the behaviour these
 // cases record (docs/adr/0023-absorbing-libraries.md).
 //
 //   npm install --prefix <dir> tinycolor2@1.6.0
@@ -23,7 +23,7 @@ const int = (n) => Math.floor(rand() * n);
 const pick = (xs) => xs[int(xs.length)];
 const hex2 = (n) => n.toString(16).padStart(2, "0");
 
-// inputs in the forms ceangal.color reads
+// inputs in the forms almide_ui.color reads
 function input() {
   switch (int(9)) {
     case 0: return "#" + hex2(int(256)) + hex2(int(256)) + hex2(int(256));

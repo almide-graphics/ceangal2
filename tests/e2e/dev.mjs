@@ -1,4 +1,4 @@
-// `ceangal dev` end to end, on an app `ceangal new` makes in a temporary
+// `almdui dev` end to end, on an app `almdui new` makes in a temporary
 // directory:
 //   node tests/e2e/dev.mjs           the web target in headless Chrome: an edit
 //                                    reloads the page with the change, a broken
@@ -16,15 +16,15 @@ const sdk = resolve(import.meta.dirname, "../..");
 const desktop = process.argv.includes("--desktop");
 const port = 8600 + Math.floor(Math.random() * 300);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const env = { ...process.env, CEANGAL_SDK: sdk };
-const cli = join(sdk, "tools/ceangal");
-const bash = process.platform === "win32" ? process.env.CEANGAL_BASH || "C:/Program Files/Git/bin/bash.exe" : "bash";
+const env = { ...process.env, ALMIDE_UI_SDK: sdk };
+const cli = join(sdk, "tools/almdui");
+const bash = process.platform === "win32" ? process.env.ALMIDE_UI_BASH || "C:/Program Files/Git/bin/bash.exe" : "bash";
 
-const work = mkdtempSync(join(tmpdir(), "ceangal-dev-"));
+const work = mkdtempSync(join(tmpdir(), "almide_ui-dev-"));
 const app = join(work, "devcheck");
 const run = (args) => new Promise((ok, fail) => {
   const p = spawn(bash, [cli, ...args], { cwd: work, env, stdio: "inherit" });
-  p.on("exit", (c) => (c === 0 ? ok() : fail(new Error(`ceangal ${args.join(" ")}: exit ${c}`))));
+  p.on("exit", (c) => (c === 0 ? ok() : fail(new Error(`almide_ui ${args.join(" ")}: exit ${c}`))));
 });
 await run(["new", "devcheck"]);
 const main = join(app, "src/main.almd");
@@ -41,7 +41,7 @@ async function waitFor(fn, what, ms = 240000) {
   for (;;) {
     const v = await fn();
     if (v) return v;
-    if (exited !== null) throw new Error(`ceangal dev exited (${exited}) waiting for: ${what}`);
+    if (exited !== null) throw new Error(`almdui dev exited (${exited}) waiting for: ${what}`);
     if (Date.now() - t0 > ms) throw new Error(`timed out: ${what}`);
     await sleep(200);
   }
@@ -54,14 +54,14 @@ try {
     await waitFor(() => log.includes("is running"), "the app starts");
     await sleep(2000);
     writeFileSync(main, original.replaceAll('"Count"', '"Tally"'));
-    await waitFor(() => log.includes("ceangal dev: restarted"), "rebuild and restart after an edit");
+    await waitFor(() => log.includes("almdui dev: restarted"), "rebuild and restart after an edit");
     console.log("ok   an edit rebuilt and restarted the app");
     writeFileSync(main, original + "\nfn broken( -> \n");
     await waitFor(() => log.includes("the running app is the last good build"), "a broken edit keeps the app");
     console.log("ok   a broken edit kept the running app");
     ok = true;
   } else {
-    await waitFor(() => log.includes("ceangal dev: ready at"), "the first build");
+    await waitFor(() => log.includes("almdui dev: ready at"), "the first build");
     page = await launch({ width: 480, height: 640 });
     const ev = (e) => page.eval(e);
     const labels = () => ev(`[...document.querySelectorAll("[aria-label]")].filter((e) => e.tagName !== "CANVAS").map((e) => e.getAttribute("aria-label")).join("|")`).catch(() => "");
@@ -82,7 +82,7 @@ try {
     writeFileSync(main, original);
     await waitFor(async () => !(await overlay()).includes("the build failed") && (await labels()).includes("Count"), "the fixed app after a reload");
     console.log("ok   the fix cleared the error and reloaded the page");
-    if (count(/ceangal dev: rebuilding/g) !== 3) throw new Error(`expected 3 rebuilds, saw ${count(/ceangal dev: rebuilding/g)}`);
+    if (count(/almdui dev: rebuilding/g) !== 3) throw new Error(`expected 3 rebuilds, saw ${count(/almdui dev: rebuilding/g)}`);
     console.log("ok   one rebuild per edit");
     ok = true;
   }
@@ -93,7 +93,7 @@ try {
   dev.kill();
   await sleep(500);
   if (desktop) {
-    if (process.platform === "win32") for (const im of ["devcheck.exe", "ceangal.exe"]) spawn("taskkill", ["/F", "/IM", im]);
+    if (process.platform === "win32") for (const im of ["devcheck.exe", "almdui.exe"]) spawn("taskkill", ["/F", "/IM", im]);
     else spawn("pkill", ["-f", join(app, "build/native/devcheck")]);
   }
   try { rmSync(work, { recursive: true, force: true }); } catch {}

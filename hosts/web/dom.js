@@ -212,7 +212,7 @@ export class DomUi {
       const root = document.createElement("div");
       root.setAttribute("role", "application");
       Object.assign(root.style, { position: "fixed", inset: "0", pointerEvents: "none", overflow: "hidden" });
-      Object.assign(root.dataset, { ceangalA11y: "" });
+      Object.assign(root.dataset, { almideUiA11y: "" });
       document.body.appendChild(root);
       this.a11yRoot = root;
     }
@@ -253,7 +253,7 @@ export class DomUi {
         const el = document.createElement("div");
         el.setAttribute("aria-live", politeness);
         el.setAttribute("aria-atomic", "true");
-        Object.assign(el.dataset, { ceangalLive: politeness });
+        Object.assign(el.dataset, { almideUiLive: politeness });
         Object.assign(el.style, { position: "fixed", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" });
         document.body.appendChild(el);
         this.live[k] = el;

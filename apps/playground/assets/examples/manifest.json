@@ -159,7 +159,7 @@
     },
     {
       "id": "gui",
-      "title": "GUI (ceangal)",
+      "title": "GUI (almide_ui)",
       "examples": [
         {
           "id": "todo",

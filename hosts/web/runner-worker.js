@@ -68,10 +68,10 @@ self.onmessage = async (e) => {
       catch (err) { post({ id, done: true, ok: false, phase: "compile", error: String(err) }); return; }
       const compileMs = performance.now() - t0;
       post({ id, event: "compiled", ms: compileMs });
-      // A GUI program (it exports the ceangal event entry) runs on the page's
+      // A GUI program (it exports the Almide UI event entry) runs on the page's
       // GuiSession, not under WASI here.
       const exports = WebAssembly.Module.exports(await WebAssembly.compile(bytes)).map((e) => e.name);
-      if (exports.includes("ceangal_event")) {
+      if (exports.includes("almide_ui_event")) {
         post({ id, event: "gui", wasm: bytes, compileMs }, [bytes.buffer]);
         return;
       }

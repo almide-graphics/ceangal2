@@ -105,7 +105,7 @@ fn collect_self_imports(
 }
 
 // ---------------------------------------------------------------------------
-// Bundled packages (user GUI programs: `import ceangal`, `import snaidhm…`)
+// Bundled packages (user GUI programs: `import almide_ui`, `import snaidhm…`)
 // ---------------------------------------------------------------------------
 
 mod packages {
@@ -557,7 +557,7 @@ pub fn parse_to_ast(source: &str) -> Result<String, String> {
 #[cfg_attr(feature = "web", wasm_bindgen)]
 pub fn get_version_info() -> String {
     format!(
-        "almide v{} ({}), ceangal2 playground ({})",
+        "almide v{} ({}), Almide UI playground ({})",
         env!("ALMIDE_VERSION"),
         env!("ALMIDE_COMMIT"),
         env!("PLAYGROUND_COMMIT"),
@@ -680,7 +680,7 @@ fn main() -> Unit = {
         let todo = include_str!("../../../todo/src/main.almd");
         let wasm = compile_project_to_wasm(&files_json(&[("main.almd", todo)]), "main.almd").expect("todo compiles");
         let text = String::from_utf8_lossy(&wasm);
-        assert!(text.contains("ceangal_event"), "GUI programs export ceangal_event");
+        assert!(text.contains("almide_ui_event"), "GUI programs export almide_ui_event");
         assert!(text.contains("create_render_pipeline"), "imports the gpu namespace");
     }
 

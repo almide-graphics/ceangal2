@@ -17,7 +17,7 @@ e = os.environ
 app_id, key, name = e["APP_LINUX_ID"], e["APP_KEY"], e["APP_NAME"]
 summary = e.get("APP_DESCRIPTION") or name
 publisher = e.get("APP_PUBLISHER") or name
-exe = f"ceangal-{key}" if key == "app" else key
+exe = f"almdui-{key}" if key == "app" else key
 x = html.escape
 
 
@@ -28,7 +28,7 @@ def write(path, text, keep=None):
     if path == manifest_out or not os.path.exists(path):
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
-        print(f"wrote {os.path.basename(path)} from ceangal.toml")
+        print(f"wrote {os.path.basename(path)} from almide-ui.toml")
 
 
 write(os.path.join(linux, f"{app_id}.desktop"), f"""[Desktop Entry]
@@ -67,7 +67,7 @@ write(os.path.join(linux, f"{app_id}.metainfo.xml"), f"""<?xml version="1.0" enc
 """)
 
 finish = ["--share=ipc", "--socket=wayland", "--socket=fallback-x11", "--device=dri",
-          "--talk-name=org.freedesktop.secrets", f"--env=CEANGAL_ASSETS=/app/share/{exe}/assets"]
+          "--talk-name=org.freedesktop.secrets", f"--env=ALMIDE_UI_ASSETS=/app/share/{exe}/assets"]
 if e.get("APP_NETWORK") == "1":
     finish.insert(4, "--share=network")
 fa = "\n".join(f"  - {a}" for a in finish)
@@ -88,7 +88,7 @@ build-options:
   env:
     CARGO_HOME: /run/build/{exe}/cargo
     CARGO_NET_OFFLINE: 'true'
-    CEANGAL_APP_ID: {app_id}
+    ALMIDE_UI_APP_ID: {app_id}
 modules:
   - name: {exe}
     buildsystem: simple

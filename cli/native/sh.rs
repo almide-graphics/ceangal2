@@ -12,15 +12,15 @@ pub fn sh_run(cmd: &str, args: &[String], dir: &str, keys: &[String], vals: &[St
     for (k, v) in keys.iter().zip(vals) { c.env(k, v); }
     match c.status() {
         Ok(s) => s.code().unwrap_or(-1) as i64,
-        Err(e) => { eprintln!("ceangal: cannot run {cmd}: {e}"); -1 }
+        Err(e) => { eprintln!("almdui: cannot run {cmd}: {e}"); -1 }
     }
 }
 
 /// Windows: `bash` is Git's (the tools are bash scripts); a bare `bash` would
-/// find System32\bash.exe first, WSL's launcher. `$CEANGAL_BASH` overrides.
+/// find System32\bash.exe first, WSL's launcher. `$ALMIDE_UI_BASH` overrides.
 pub fn program(cmd: &str) -> String {
     if !cfg!(windows) || cmd != "bash" { return cmd.to_string() }
-    if let Ok(b) = std::env::var("CEANGAL_BASH") { return b }
+    if let Ok(b) = std::env::var("ALMIDE_UI_BASH") { return b }
     for base in ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)", "LOCALAPPDATA"] {
         if let Ok(dir) = std::env::var(base) {
             for rel in [r"Git\bin\bash.exe", r"Programs\Git\bin\bash.exe"] {
@@ -52,7 +52,7 @@ pub fn sh_warn(line: &str) {
 /// "macos", "linux", "windows" or another `std::env::consts::OS`.
 pub fn sh_os() -> String { std::env::consts::OS.to_string() }
 
-// ceangal.toml as JSON for the stdlib's json/value modules (almide/toml does
+// almide-ui.toml as JSON for the stdlib's json/value modules (almide/toml does
 // not build with Almide 0.66: almide/toml#2). A parse error comes back as
 // {"__error": "..."}.
 pub fn sh_toml_json(text: &str) -> String {

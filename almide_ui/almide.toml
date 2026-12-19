@@ -1,0 +1,25 @@
+[package]
+name = "almide_ui"
+version = "0.2.0"
+description = "UI framework for Almide (almdui): one ABI, every platform"
+
+[dependencies]
+snaidhm = { path = "../snaidhm" }
+
+[permissions]
+native = ["snaidhm", "."]
+
+[native-deps]
+winit = { version = "0.30", features = ["android-native-activity"] }
+png = "0.18"
+log = "0.4"
+ureq = "2"
+accesskit = "0.25"
+accesskit_winit = "0.34"
+# native/almide_ui_platform is copied into the generated crate's src/ with the
+# other native files; it holds the target-specific crates (arboard, rfd, keyring).
+almide_ui_platform = { path = "src/almide_ui_platform" }
+
+[permissions.test]
+allow = ["FS.read", "IO.stdout"]
+fs = { read = ["../assets/fonts/arabic.ttf", "../tests/shaping/arabic.txt", "../tests/bidi/cases.txt", "../tests/absorb/color.txt", "../tests/shaping/indic.txt", "../assets/fonts/bengali.ttf", "../assets/fonts/devanagari.ttf", "../assets/fonts/gujarati.ttf", "../assets/fonts/gurmukhi.ttf", "../assets/fonts/kannada.ttf", "../assets/fonts/malayalam.ttf", "../assets/fonts/tamil.ttf", "../assets/fonts/telugu.ttf", "../tests/linebreak/cases.txt"] }

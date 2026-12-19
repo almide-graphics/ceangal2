@@ -29,12 +29,12 @@ step() { # step <name> <dir> <command…>
   if [ $ok = 1 ]; then echo "PASS $name"; else echo "FAIL $name"; failed+=("$name"); fi
 }
 
-step "layout"     ceangal "$almide" test src/layout_test.almd
-step "bidi"       ceangal "$almide" test src/bidi_test.almd
-step "linebreak"  ceangal "$almide" test src/linebreak_test.almd
-step "color"      ceangal bash -c "'$almide' test src/color_test.almd --target wasm && '$almide' test src/color_test.almd"
-step "arabic"     ceangal "$almide" test src/arabic_test.almd --target wasm
-step "indic"      ceangal "$almide" test src/indic_test.almd --target wasm
+step "layout"     almide_ui "$almide" test src/layout_test.almd
+step "bidi"       almide_ui "$almide" test src/bidi_test.almd
+step "linebreak"  almide_ui "$almide" test src/linebreak_test.almd
+step "color"      almide_ui bash -c "'$almide' test src/color_test.almd --target wasm && '$almide' test src/color_test.almd"
+step "arabic"     almide_ui "$almide" test src/arabic_test.almd --target wasm
+step "indic"      almide_ui "$almide" test src/indic_test.almd --target wasm
 step "font"       snaidhm "$almide" test src/font_test.almd
 step "playground units" apps/playground bash -c "'$almide' test src/deflate_test.almd && '$almide' test src/zip_test.almd"
 step "cli check"  cli "$almide" check
@@ -44,7 +44,7 @@ for app in "$root"/apps/*/; do
   step "wasm check $app" "apps/$app" "$almide" check --target wasm src/main.almd
 done
 for app in todo gallery; do
-  step "web build $app" . env CEANGAL_APP="apps/$app" tools/build_web.sh
+  step "web build $app" . env ALMIDE_UI_APP="apps/$app" tools/build_web.sh
 done
 step "native build playground" . tools/build_native.sh -o "$root/out/canary/playground"
 

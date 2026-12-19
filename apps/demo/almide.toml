@@ -3,11 +3,11 @@ name = "demo"
 version = "0.2.0"
 
 [dependencies]
-ceangal = { path = "../../ceangal" }
+almide_ui = { path = "../../almide_ui" }
 snaidhm = { path = "../../snaidhm" }
 
 [permissions]
-native = ["ceangal", "snaidhm"]
+native = ["almide_ui", "snaidhm"]
 
-[permissions.of.ceangal]
+[permissions.of.almide_ui]
 native = ["snaidhm"]

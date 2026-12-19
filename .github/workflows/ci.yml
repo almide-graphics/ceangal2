@@ -27,30 +27,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: layout engine (Yoga-derived)
-        working-directory: ceangal
+        working-directory: almide_ui
         run: ../tools/almide test src/layout_test.almd
       - name: bidi levels and display order (tests/bidi/cases.txt, from unicode-bidi)
-        working-directory: ceangal
+        working-directory: almide_ui
         run: ../tools/almide test src/bidi_test.almd
       - name: line breaking matches Unicode's LineBreakTest.txt (tests/linebreak/cases.txt)
-        working-directory: ceangal
+        working-directory: almide_ui
         run: ../tools/almide test src/linebreak_test.almd
       - name: colours match tinycolor2 (tests/absorb/color.txt), web and native
-        working-directory: ceangal
+        working-directory: almide_ui
         run: ../tools/almide test src/color_test.almd --target wasm && ../tools/almide test src/color_test.almd
       - name: Arabic shaping matches HarfBuzz (tests/shaping/arabic.txt)
-        working-directory: ceangal
+        working-directory: almide_ui
         run: ../tools/almide test src/arabic_test.almd --target wasm
       - name: font engine
         working-directory: snaidhm
         run: ../tools/almide test src/font_test.almd
       - name: Indic shaping matches HarfBuzz (tests/shaping/indic.txt)
-        working-directory: ceangal
+        working-directory: almide_ui
         run: ../tools/almide test src/indic_test.almd --target wasm
       - name: playground units
         working-directory: apps/playground
         run: ../../tools/almide test src/deflate_test.almd && ../../tools/almide test src/zip_test.almd
-      - name: the ceangal CLI
+      - name: the Almide UI CLI
         working-directory: cli
         run: ../tools/almide check
       - name: the guide's code examples compile (docs/guide)
@@ -125,9 +125,9 @@ jobs:
           key: native-playground-${{ runner.os }}-${{ hashFiles('.almide-version', 'apps/playground/compiler/Cargo.lock') }}
       - run: tools/build_native.sh
       - run: node tests/e2e/native.mjs
-      - name: ceangal test native (the Todo app's tests, headless on lavapipe)
-        run: tools/ceangal test native --app apps/todo
-      - name: ceangal dev (linux) — an edit restarts the app (a virtual X display)
+      - name: almdui test native (the Todo app's tests, headless on lavapipe)
+        run: tools/almdui test native --app apps/todo
+      - name: almdui dev (linux) — an edit restarts the app (a virtual X display)
         run: |
           sudo apt-get install -y xvfb libxkbcommon-x11-0 >/dev/null
           xvfb-run -a node tests/e2e/dev.mjs --desktop
@@ -157,9 +157,9 @@ jobs:
           key: native-playground-${{ runner.os }}-${{ hashFiles('.almide-version', 'apps/playground/compiler/Cargo.lock') }}
       - run: tools/build_native.sh -o out/playground.exe
       - run: node tests/e2e/native.mjs --bin out/playground.exe
-      - name: ceangal test native (the Todo app's tests, headless on WARP)
-        run: tools/ceangal test native --app apps/todo
-      - name: ceangal dev (windows) — an edit restarts the app
+      - name: almdui test native (the Todo app's tests, headless on WARP)
+        run: tools/almdui test native --app apps/todo
+      - name: almdui dev (windows) — an edit restarts the app
         run: node tests/e2e/dev.mjs --desktop
       - uses: actions/upload-artifact@v4
         if: always()
@@ -221,7 +221,7 @@ jobs:
           fi
       - run: tools/package_macos.sh
       - name: the sandboxed app starts
-        run: CEANGAL_EXIT_AFTER_MS=3000 "out/macos/Almide Playground.app/Contents/MacOS/playground"
+        run: ALMIDE_UI_EXIT_AFTER_MS=3000 "out/macos/Almide Playground.app/Contents/MacOS/playground"
       - name: validate for the App Store (needs App Store Connect API key)
         if: env.ASC_KEY_ID != ''
         env:
@@ -274,8 +274,8 @@ jobs:
       - name: E2E (services) — system clipboard, share sheet, document picker
         run: |
           tools/package_ios.sh tests/apps/services e2e
-          udid="$(xcrun simctl list devices | grep 'ceangal-e2e' | grep -o '[0-9A-F-]\{36\}' | head -1)"
-          [ "$(xcrun simctl pbpaste "$udid")" = "copied by ceangal" ]
+          udid="$(xcrun simctl list devices | grep 'almdui-e2e' | grep -o '[0-9A-F-]\{36\}' | head -1)"
+          [ "$(xcrun simctl pbpaste "$udid")" = "copied by Almide UI" ]
       - name: archive (+ export and validate with the secrets)
         run: tools/package_ios.sh playground archive
       - uses: actions/upload-artifact@v4
@@ -383,10 +383,10 @@ jobs:
             out/e2e/android-*.png
             out/e2e/android-*.log
 
-  # The framework as an app author meets it: the ceangal CLI makes a new
+  # The framework as an app author meets it: the Almide UI CLI makes a new
   # app outside this repository, builds it for the web (opened in headless
   # Chrome, clicked) and as a sandboxed Mac app (started once), and
-  # `ceangal dev` rebuilds it on edits (tests/e2e/dev.mjs).
+  # `almdui dev` rebuilds it on edits (tests/e2e/dev.mjs).
   framework:
     runs-on: macos-15
     steps:
@@ -401,55 +401,55 @@ jobs:
             ~/.cargo/git
             ~/.almide
           key: framework-${{ hashFiles('.almide-version', 'cli/almide.toml') }}
-      - name: ceangal new
+      - name: almdui new
         run: |
           pip3 install --quiet --break-system-packages pillow
-          cd "$RUNNER_TEMP" && CEANGAL_SDK="$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/tools/ceangal" new hello-app --id dev.example.hello
+          cd "$RUNNER_TEMP" && ALMIDE_UI_SDK="$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/tools/almdui" new hello-app --id dev.example.hello
       - name: web build, in headless Chrome
         run: |
-          tools/ceangal build web --app "$RUNNER_TEMP/hello-app"
+          tools/almdui build web --app "$RUNNER_TEMP/hello-app"
           node tests/e2e/smoke_web.mjs "$RUNNER_TEMP/hello-app/build/web" --click Count --expect 1 --shot out/framework-web.png
       - name: Mac app (arm64), started once
         run: |
-          MAC_ARCHS=arm64 tools/ceangal build macos --app "$RUNNER_TEMP/hello-app"
-          CEANGAL_EXIT_AFTER_MS=3000 "$RUNNER_TEMP/hello-app/build/macos/Hello App.app/Contents/MacOS/hello"
+          MAC_ARCHS=arm64 tools/almdui build macos --app "$RUNNER_TEMP/hello-app"
+          ALMIDE_UI_EXIT_AFTER_MS=3000 "$RUNNER_TEMP/hello-app/build/macos/Hello App.app/Contents/MacOS/hello"
       - name: platform services (storage, secrets, HTTP) and an app's own native / JS extension
         run: |
-          tools/ceangal build web --app tests/apps/services
+          tools/almdui build web --app tests/apps/services
           node tests/e2e/smoke_web.mjs tests/apps/services/build/web --click Save --expect "saved+secret"
           node tests/e2e/smoke_web.mjs tests/apps/services/build/web --expect "twice 42 6"
           node tests/e2e/smoke_web.mjs tests/apps/services/build/web --expect "asset: bundled words"
-          tools/ceangal build native --app tests/apps/services
+          tools/almdui build native --app tests/apps/services
       - name: the standard controls (apps/gallery) in Chrome, by pointer, keyboard and accessibility tree
         run: |
-          tools/ceangal build web --app apps/gallery
+          tools/almdui build web --app apps/gallery
           node tests/e2e/gallery.mjs out/gallery/web --shots out/framework-gallery
-      - name: ceangal test (the reference apps' and the new app's tests, web and native)
+      - name: almdui test (the reference apps' and the new app's tests, web and native)
         run: |
-          tools/ceangal test --app apps/gallery
-          tools/ceangal test --app apps/todo
-          tools/ceangal test --app "$RUNNER_TEMP/hello-app"
+          tools/almdui test --app apps/gallery
+          tools/almdui test --app apps/todo
+          tools/almdui test --app "$RUNNER_TEMP/hello-app"
           # a failing step fails the run and names the line
           printf 'tap "Count"\nsee "42"\n' > "$RUNNER_TEMP/hello-app/tests/wrong.test"
-          ! tools/ceangal test web --app "$RUNNER_TEMP/hello-app" > out.txt 2>&1
+          ! tools/almdui test web --app "$RUNNER_TEMP/hello-app" > out.txt 2>&1
           grep -q 'wrong.test:2: see "42"' out.txt
           rm "$RUNNER_TEMP/hello-app/tests/wrong.test"
       - name: size and startup budgets (tests/perf/budgets.json)
         run: node tests/perf/budgets.mjs gallery=out/gallery/web todo=out/web hello="$RUNNER_TEMP/hello-app/build/web"
-      - name: ceangal dev (web) — an edit reloads the page, a broken one shows its error
+      - name: almdui dev (web) — an edit reloads the page, a broken one shows its error
         run: node tests/e2e/dev.mjs
-      - name: ceangal dev (macos) — an edit restarts the app
+      - name: almdui dev (macos) — an edit restarts the app
         run: node tests/e2e/dev.mjs --desktop
-      - name: ceangal --version, ceangal doctor
+      - name: almdui --version, almdui doctor
         run: |
-          tools/ceangal --version | grep -Eq '^ceangal [0-9]+\.[0-9]+\.[0-9]+$'
-          tools/ceangal doctor web --app apps/todo
-          tools/ceangal doctor --app apps/todo
+          tools/almdui --version | grep -Eq '^almdui [0-9]+\.[0-9]+\.[0-9]+$'
+          tools/almdui doctor web --app apps/todo
+          tools/almdui doctor --app apps/todo
       - name: errors name the problem
         run: |
           tests/cli/manifest_check.sh
-          ! tools/ceangal info --app /nonexistent 2>err.txt && grep -q "no such directory" err.txt
-          ! tools/ceangal build nowhere --app apps/todo 2>err.txt && grep -q "unknown build target" err.txt
+          ! tools/almdui info --app /nonexistent 2>err.txt && grep -q "no such directory" err.txt
+          ! tools/almdui build nowhere --app apps/todo 2>err.txt && grep -q "unknown build target" err.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -517,7 +517,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tests/e2e/page.mjs --url https://almide-graphics.github.io/ceangal2/
+      - run: node tests/e2e/page.mjs --url https://almide.github.io/almide-ui/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

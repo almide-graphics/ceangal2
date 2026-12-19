@@ -1,0 +1,19 @@
+# What an app reaches beyond views, in a real build: almide_ui.storage,
+# almide_ui.http, almide_ui.set_title, a bundled asset, and the app's own Rust /
+# JavaScript extension. CI opens it in headless Chrome, checks the asset
+# and the extension, clicks Save and expects the stored values back
+# (tests/e2e/smoke_web.mjs), and builds it natively.
+[app]
+id = "dev.almide.ui.services"
+name = "Services"
+network = true
+assets = ["assets"]
+
+[framework]
+path = "../../.."
+
+[native]
+dir = "native"
+
+[web]
+boot = "web/boot.js"

@@ -1,4 +1,4 @@
-// The standard controls (ceangal.widgets) in a real browser: apps/gallery's
+// The standard controls (almide_ui.widgets) in a real browser: apps/gallery's
 // web build, driven through its accessibility tree as a user and a screen
 // reader would see it.
 //   node tests/e2e/gallery.mjs <web dir> [--shots DIR]
@@ -21,7 +21,7 @@ async function waitFor(fn, what, ms = 15000) {
   for (;;) { const v = await fn(); if (v) return v; if (Date.now() - t0 > ms) throw new Error(`timed out: ${what}`); await sleep(80); }
 }
 // [label, role, aria-checked, aria-selected, aria-disabled, valuetext, x, y]
-const nodes = () => ev(`[...document.querySelectorAll("[data-ceangal-a11y] [aria-label]")].map((e) => { const r = e.getBoundingClientRect(); return { label: e.getAttribute("aria-label"), role: e.getAttribute("role"), checked: e.getAttribute("aria-checked"), selected: e.getAttribute("aria-selected"), disabled: e.getAttribute("aria-disabled"), value: e.getAttribute("aria-valuetext"), x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, w: r.width }; })`);
+const nodes = () => ev(`[...document.querySelectorAll("[data-almide-ui-a11y] [aria-label]")].map((e) => { const r = e.getBoundingClientRect(); return { label: e.getAttribute("aria-label"), role: e.getAttribute("role"), checked: e.getAttribute("aria-checked"), selected: e.getAttribute("aria-selected"), disabled: e.getAttribute("aria-disabled"), value: e.getAttribute("aria-valuetext"), x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, w: r.width }; })`);
 const find = async (label) => (await nodes()).find((n) => n.label === label);
 const status = async () => ((await nodes()).find((n) => n.label?.startsWith("status: "))?.label || "").slice(8);
 async function mouse(type, x, y, buttons = 0) {
@@ -100,7 +100,7 @@ try {
   // through the page's assertive live region
   await page.send("Input.insertText", { text: "7" });
   await expectNode("A name has no digits", (n) => n.role === "alert", "an alert banner is an alert");
-  await waitFor(() => ev(`document.querySelector("[data-ceangal-live=assertive]")?.textContent === "A name has no digits"`), "the alert in the assertive live region");
+  await waitFor(() => ev(`document.querySelector("[data-almide-ui-live=assertive]")?.textContent === "A name has no digits"`), "the alert in the assertive live region");
   await key("Backspace", "Backspace");
   await waitFor(async () => !(await find("A name has no digits")), "the alert goes when the mistake is fixed");
   console.log("ok   an alert is announced (assertive live region) and goes when fixed");
@@ -109,7 +109,7 @@ try {
   // a tooltip shows with keyboard focus, as a tooltip
   await click("Notify");
   await expectNode("Saved to drafts", (n) => n.role === "status", "a toast is a status");
-  await waitFor(() => ev(`document.querySelector("[data-ceangal-live=polite]")?.textContent === "Saved to drafts"`), "the toast in the polite live region");
+  await waitFor(() => ev(`document.querySelector("[data-almide-ui-live=polite]")?.textContent === "Saved to drafts"`), "the toast in the polite live region");
   console.log("ok   a toast is announced (polite live region)");
   await click("Cancel"); await key("Tab", "Tab");
   await expectNode("Asks before deleting everything", (n) => n.role === "tooltip", "a tooltip shows on keyboard focus, as a tooltip");

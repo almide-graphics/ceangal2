@@ -4,7 +4,7 @@
 
 _The renderer: colours, frames, shapes, images._
 
-snaidhm — the renderer every ceangal2 pixel goes through.
+snaidhm — the renderer every almdui pixel goes through.
 
 Immediate-mode per frame: begin(), then fill/stroke/shadow/glyph/image
 calls append 80-byte instances (shader.almd), then end() uploads them once

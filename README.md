@@ -1,21 +1,21 @@
-# ceangal2
+# Almide UI
 
 **One Almide program, a real app on the web, iOS, Android, macOS, Windows
-and Linux.** ceangal draws every pixel itself on the GPU, so the app looks
-and behaves the same everywhere, and `ceangal build` turns it into each
+and Linux.** Almide UI draws every pixel itself on the GPU, so the app looks
+and behaves the same everywhere, and `almdui build` turns it into each
 store's package.
 
 ![The starter app on the web, macOS and iOS](docs/images/platforms.png)
 
-**Try it in the browser:** the [Almide Playground](https://almide-graphics.github.io/ceangal2/)
-is a ceangal app, built from `apps/playground` in this repository.
+**Try it in the browser:** the [Almide Playground](https://almide.github.io/almide-ui/)
+is a Almide UI app, built from `apps/playground` in this repository.
 
-## Why ceangal
+## Why Almide UI
 
 - **One source, six platforms.** The same `src/main.almd` runs as wasm in
   the browser (WebGPU) and as a native binary everywhere else (wgpu). It is
   not a web view.
-- **Store packages included.** `ceangal build` makes the Play bundle, the
+- **Store packages included.** `almdui build` makes the Play bundle, the
   Xcode archive, the Mac App Store `.pkg`, the MSIX and the Flathub bundle
   ([stores and signing](docs/guide/stores.md)).
 - **Screen readers work.** Every control is in an accessibility tree that
@@ -35,7 +35,7 @@ is a ceangal app, built from `apps/playground` in this repository.
 closest relative: it also draws the whole UI on the GPU with its own
 renderer. The difference is where the app runs.
 
-| | ceangal | GPUI |
+| | Almide UI | GPUI |
 |---|---|---|
 | language | Almide | Rust |
 | platforms | web, iOS, Android, macOS, Windows, Linux | desktop (macOS, Windows, Linux) |
@@ -45,43 +45,45 @@ renderer. The difference is where the app runs.
 ## Make an app
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/almide-graphics/ceangal2/main/install.sh | sh
-#   Windows: irm https://raw.githubusercontent.com/almide-graphics/ceangal2/main/install.ps1 | iex
-ceangal new hello && cd hello
-ceangal dev                # http://localhost:8000, rebuilt and reloaded on save
-ceangal dev macos          # the desktop app, restarted on save
-ceangal run ios            # or android, web, linux, windows
-ceangal build android      # store packages: web macos ios android linux windows
-ceangal doctor             # what each platform needs on this machine
+curl -fsSL https://raw.githubusercontent.com/almide/almide-ui/main/install.sh | sh
+#   Windows: irm https://raw.githubusercontent.com/almide/almide-ui/main/install.ps1 | iex
+almdui new hello && cd hello
+almdui dev                # http://localhost:8000, rebuilt and reloaded on save
+almdui dev macos          # the desktop app, restarted on save
+almdui run ios            # or android, web, linux, windows
+almdui build android      # store packages: web macos ios android linux windows
+almdui doctor             # what each platform needs on this machine
 ```
 
 The [guide](docs/guide/README.md) covers the rest: [getting
 started](docs/guide/getting-started.md), [building UI](docs/guide/ui.md),
-[`ceangal.toml`](docs/guide/ceangal-toml.md), [the CLI](docs/guide/cli.md),
+[`almide-ui.toml`](docs/guide/almide-ui-toml.md), [the CLI](docs/guide/cli.md),
 [stores and signing](docs/guide/stores.md), [native
 extensions](docs/guide/native.md) and [versions and
 compatibility](docs/guide/versions.md), plus the generated [API
 reference](docs/api/README.md). An app's CI is one line,
-`uses: almide-graphics/ceangal2/.github/workflows/app.yml@v0.2.0`;
-[ceangal-hello](https://github.com/almide-graphics/ceangal-hello) is an app
+`uses: almide/almide-ui/.github/workflows/app.yml@v0.3.0`;
+[almide-ui-hello](https://github.com/almide/almide-ui-hello) is an app
 in its own repository, built for every platform by it.
 
-Inside this repository, `tools/ceangal` runs the CLI from the checkout
-(built on first use), and `CEANGAL_SDK=$PWD` makes new apps use the
+Inside this repository, `tools/almdui` runs the CLI from the checkout
+(built on first use), and `ALMIDE_UI_SDK=$PWD` makes new apps use the
 checkout instead of a release.
 
 ## Repositories
 
-- **This repository** is the framework and its reference apps: `ceangal/`,
+- **This repository** is the framework and its reference apps: `almide_ui/`,
   `snaidhm/`, the hosts, the CLI and tools, and the Almide Playground
   (`apps/playground`), which is built and released from here.
-  ceangal and snaidhm stay together here while Almide git dependencies
+  Almide UI and snaidhm stay together here while Almide git dependencies
   cannot name a package in a subdirectory (almide/almide#3381); a release
-  is a tag (`v0.2.0`) that apps pin in `ceangal.toml`, with the CLI's
+  is a tag (`v0.2.0`) that apps pin in `almide-ui.toml`, with the CLI's
   binaries attached (`.github/workflows/release.yml`).
 - **Apps** live in their own repositories, like
-  [ceangal-hello](https://github.com/almide-graphics/ceangal-hello).
-- The earlier [ceangal](https://github.com/almide-graphics/ceangal),
+  [almide-ui-hello](https://github.com/almide/almide-ui-hello).
+- Until 0.3.0 this framework was called ceangal (and this repository
+  almide-graphics/ceangal2). The earlier
+  [ceangal](https://github.com/almide-graphics/ceangal),
   [snaidhm](https://github.com/almide-graphics/snaidhm) and
   [ceangal-native](https://github.com/almide-graphics/ceangal-native) are
   archived; this repository replaces them.
@@ -99,14 +101,14 @@ cd apps/demo
 Headless (no window, writes a PNG):
 
 ```sh
-CEANGAL_HEADLESS=out.png CEANGAL_SIZE=800x600 CEANGAL_SCRIPT="click 650 140" ./out/demo
+ALMIDE_UI_HEADLESS=out.png ALMIDE_UI_SIZE=800x600 ALMIDE_UI_SCRIPT="click 650 140" ./out/demo
 ```
 
 ## Tests
 
 ```sh
 node tests/abi_conformance.mjs          # every ABI function exists in every host
-(cd ceangal && ../tools/almide test src/layout_test.almd)
+(cd almide_ui && ../tools/almide test src/layout_test.almd)
 node tests/pixel/run.mjs                # web (headless Chrome, WebGPU) vs native pixels
 ```
 

@@ -1,12 +1,12 @@
 # Sourced by the build and packaging scripts: the app's settings (APP_DIR,
-# APP_ID, APP_NAME, … — docs/adr/0006) from its ceangal.toml. The ceangal
+# APP_ID, APP_NAME, … — docs/adr/0006) from its almide-ui.toml. The Almide UI
 # CLI sets them when it runs a script; run on its own, a script builds
-# $CEANGAL_APP (a directory with ceangal.toml, default apps/playground).
+# $ALMIDE_UI_APP (a directory with almide-ui.toml, default apps/playground).
 if [ -z "${APP_DIR:-}" ]; then
   _sdk="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-  _app="${CEANGAL_APP:-$_sdk/apps/playground}"
+  _app="${ALMIDE_UI_APP:-$_sdk/apps/playground}"
   [ -d "$_app" ] || _app="$_sdk/apps/$_app"
-  eval "$("$_sdk/tools/ceangal" env --app "$_app")"
+  eval "$("$_sdk/tools/almdui" env --app "$_app")"
   unset _sdk _app
 fi
 
@@ -25,7 +25,7 @@ app_icons() {
     && [ -d "$APP_STORE/linux/icons" ] && [ -d "$APP_STORE/web" ] && [ -f "$APP_STORE/ios/AppIcon-1024.png" ] && return 0
   python3 -c 'import PIL' 2>/dev/null || python3 -m pip install --quiet --user pillow 2>/dev/null \
     || python3 -m pip install --quiet --user --break-system-packages pillow
-  python3 "$CEANGAL_SDK/tools/app_icons.py"
+  python3 "$ALMIDE_UI_SDK/tools/app_icons.py"
 }
 
 # A build directory for the app ($1 names it: a target / OS tag): links to
@@ -35,8 +35,8 @@ app_icons() {
 app_build_dir() {
   local sdk build entry_dir
   # Cargo on Windows wants native paths (git-bash gives /d/a/…).
-  sdk="$(cygpath -m "$CEANGAL_SDK" 2>/dev/null || echo "$CEANGAL_SDK")"
-  build="$CEANGAL_SDK/out/build/$APP_KEY-$1"
+  sdk="$(cygpath -m "$ALMIDE_UI_SDK" 2>/dev/null || echo "$ALMIDE_UI_SDK")"
+  build="$ALMIDE_UI_SDK/out/build/$APP_KEY-$1"
   rm -rf "$build"; mkdir -p "$build"
   entry_dir="$(dirname "$APP_ENTRY")"
   # A copy, not a link: almide resolves the entry's links before it looks
@@ -53,13 +53,13 @@ name = "$APP_KEY"
 version = "$APP_VERSION"
 
 [dependencies]
-ceangal = { path = "$sdk/ceangal" }
+almide_ui = { path = "$sdk/almide_ui" }
 snaidhm = { path = "$sdk/snaidhm" }
 
 [permissions]
-native = ["ceangal", "snaidhm"$own]
+native = ["almide_ui", "snaidhm"$own]
 
-[permissions.of.ceangal]
+[permissions.of.almide_ui]
 native = ["snaidhm"$own]
 
 [native-deps]

@@ -2,7 +2,7 @@
 
 ## What an app pins
 
-An app pins one framework release in `ceangal.toml`:
+An app pins one framework release in `almide-ui.toml`:
 
 ```toml
 [framework]
@@ -14,13 +14,13 @@ Each framework release pins one Almide release in `.almide-version`, and
 chooses an Almide version on its own: moving to a newer Almide means moving
 to the framework release that pins it.
 
-| ceangal | Almide | notes |
+| Almide UI | Almide | notes |
 |---|---|---|
 | unreleased (`main`) | 0.71.3 | capability grants in `almide.toml`; wasm builds carry a memory-safety certificate |
 | 0.2.0 | 0.66.0 | |
 | 0.1.0 | 0.66.0 | |
 
-Built from a checkout instead (`CEANGAL_SDK=$PWD`), an app uses the Almide
+Built from a checkout instead (`ALMIDE_UI_SDK=$PWD`), an app uses the Almide
 pinned in that checkout.
 
 ## What is public
@@ -28,11 +28,11 @@ pinned in that checkout.
 These are the public API. A change to any of them that can break an app
 that builds today is a **breaking change**:
 
-- the modules in the [API reference](../api/README.md): `ceangal`,
-  `ceangal.view`, `ceangal.widgets`, `ceangal.editor`, `ceangal.storage`,
-  `ceangal.http`, `ceangal.text`, `ceangal.syntax`, `ceangal.color`,
+- the modules in the [API reference](../api/README.md): `almide_ui`,
+  `almide_ui.view`, `almide_ui.widgets`, `almide_ui.editor`, `almide_ui.storage`,
+  `almide_ui.http`, `almide_ui.text`, `almide_ui.syntax`, `almide_ui.color`,
   `snaidhm`, `snaidhm.vector`, `snaidhm.font`;
-- every key of [`ceangal.toml`](ceangal-toml.md);
+- every key of [`almide-ui.toml`](almide-ui-toml.md);
 - the commands and options of [the CLI](cli.md), and the environment the
   build scripts read;
 - the inputs and artifacts of the reusable workflow `.github/workflows/app.yml`;
@@ -67,5 +67,5 @@ something. To try a release yourself:
 
 ```sh
 tools/almide_canary.sh 0.72.0    # or latest
-ALMIDE_VERSION=0.72.0 tools/ceangal build web --app path/to/app
+ALMIDE_VERSION=0.72.0 tools/almdui build web --app path/to/app
 ```

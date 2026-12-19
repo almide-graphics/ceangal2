@@ -17,26 +17,26 @@ fn view() -> v.View =
 ```
 
 State is ordinary top-level `var`s (or a record in one). Event handlers
-change it. After every handled event, ceangal calls `view()` again, lays
+change it. After every handled event, Almide UI calls `view()` again, lays
 the tree out and draws it. There is no diffing to think about and no
 widget objects to keep: a view is a value built fresh each frame.
 
-`ceangal.run(ceangal.app(view))` starts the app. The app record can carry
-more handlers: [`ceangal`](../api/ceangal.md) has `background`, `on_key`,
+`almide_ui.run(almide_ui.app(view))` starts the app. The app record can carry
+more handlers: [`almide_ui`](../api/almide_ui.md) has `background`, `on_key`,
 `on_text`, `on_frame` and `on_result`.
 
 Every app file also has the export the web host calls into:
 
 ```almide
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 ```
 
 ## Views
 
 ```almide
-import ceangal.view as v
+import almide_ui.view as v
 ```
 
 | | |
@@ -66,10 +66,10 @@ fn button(title: String, on: effect () -> Unit) -> v.View =
 
 ## Controls
 
-`ceangal.widgets` has the standard controls, styled by one theme:
+`almide_ui.widgets` has the standard controls, styled by one theme:
 
 ```almide
-import ceangal.widgets as w
+import almide_ui.widgets as w
 
 fn view() -> v.View = {
   let th = w.system()            // w.light(), w.dark(), or your own Theme
@@ -110,13 +110,13 @@ label, so the controls on one screen need distinct labels (which screen
 readers need anyway).
 
 [apps/gallery](../../apps/gallery/src/main.almd) shows every control,
-and [`ceangal.widgets`](../api/ceangal.widgets.md) lists them all. For
-your own controls, `ceangal.is_hovered(key)` and `ceangal.is_pressed(key)`
+and [`almide_ui.widgets`](../api/almide_ui.widgets.md) lists them all. For
+your own controls, `almide_ui.is_hovered(key)` and `almide_ui.is_pressed(key)`
 give the pointer state, and `v.checked`, `v.selected`, `v.disabled` and
 `v.expanded` the state screen readers announce. A popup of your own is a
 view with `v.overlay()` (placed like `v.absolute()`, drawn over everything
 and given the pointer first, not clipped by its ancestors), shown while
-`ceangal.popup_open(key)`; `open_popup` / `close_popup` switch it, and a
+`almide_ui.popup_open(key)`; `open_popup` / `close_popup` switch it, and a
 press outside closes it.
 
 ## Layout
@@ -138,12 +138,12 @@ Layout is flexbox: a column or row places its children along its axis.
 | `clip()` | children do not draw outside |
 
 Sizes are logical pixels: the same physical size on every screen.
-`ceangal.viewport_width()` / `viewport_height()` give the space the app
+`almide_ui.viewport_width()` / `viewport_height()` give the space the app
 has (inside phones' safe areas), so `view()` can choose a layout:
 
 ```almide
 fn view() -> v.View =
-  if ceangal.viewport_width() < 600.0 then phone_layout() else wide_layout()
+  if almide_ui.viewport_width() < 600.0 then phone_layout() else wide_layout()
 ```
 
 ## Style
@@ -153,15 +153,15 @@ fn view() -> v.View =
 Colours come from `snaidhm`: `snaidhm.hex(0x7AA2F7)`,
 `snaidhm.rgba(r, g, b, a)` (0–1), `snaidhm.with_alpha(c, a)`.
 
-`ceangal.is_dark()` is the system appearance. It can change while the app
+`almide_ui.is_dark()` is the system appearance. It can change while the app
 runs, and the app redraws when it does, so a palette chosen in `view()`
 follows it:
 
 ```almide
-fn ink() -> snaidhm.Color = if ceangal.is_dark() then snaidhm.hex(0xE6E8F0) else snaidhm.hex(0x1A1B26)
+fn ink() -> snaidhm.Color = if almide_ui.is_dark() then snaidhm.hex(0xE6E8F0) else snaidhm.hex(0x1A1B26)
 ```
 
-`ceangal.set_background(c)` changes the colour behind everything,
+`almide_ui.set_background(c)` changes the colour behind everything,
 including under the safe areas.
 
 Text is drawn with the bundled fonts: a UI sans (regular and semibold;
@@ -204,18 +204,18 @@ true to claim it (drags, sliders). `on_wheel(f)` receives scroll deltas.
 Handlers are `effect` slots (`on_click`, `on_pointer`, `on_key`,
 `on_text`, and the app's `on_key`, `on_text`,
 `on_frame`, `on_result`): a handler may read what the host fills in —
-`storage.get(k)!`, `ceangal.asset_text(path)!` — and `!` there propagates
+`storage.get(k)!`, `almide_ui.asset_text(path)!` — and `!` there propagates
 into the handler. `view()` stays pure: read host data in `main` or a
 handler and keep it in state.
 
 ### Text fields
 
-Text entry is an editor from `ceangal.editor`: its state is an
+Text entry is an editor from `almide_ui.editor`: its state is an
 `ed.Editor` value you keep, and `ed.field` (one line) or `ed.view`
 (multi-line, with optional syntax highlighting) shows it:
 
 ```almide
-import ceangal.editor as ed
+import almide_ui.editor as ed
 
 var name = ed.text_field("", "Your name")       // text, placeholder
 fn set_name(e: ed.Editor) -> Unit = { name = e }
@@ -232,14 +232,14 @@ fn view() -> v.View =
 The editor does selection, copy and paste, undo, IME composition (Japanese
 and other input methods) and, on phones, the on-screen keyboard. Read the
 text with `ed.to_string`, replace it with `ed.set_text`, and see
-[`ceangal.editor`](../api/ceangal.editor.md) for the rest (`with_secret`
+[`almide_ui.editor`](../api/almide_ui.editor.md) for the rest (`with_secret`
 for passwords, `with_align_end` to start right-to-left lines at the right
 edge, `with_syntax`, `with_read_only`, `log` for an output pane…).
 
 ### Keys and focus
 
 A view with a key (`focusable(k)`, or an editor) can hold keyboard focus.
-Tab moves between them, and `ceangal.focus(k)` moves focus from code.
+Tab moves between them, and `almide_ui.focus(k)` moves focus from code.
 `on_key((phase, code, mods) => …)` on a view, or on the app, receives
 keys:
 
@@ -253,10 +253,10 @@ Phase 0 is down, 1 up and 2 repeat. Key codes: 1 Enter, 2 Tab,
 Page Up/Down, 40–51 F1–F12, 60 Space, and letters with a shortcut
 modifier (20 A, 21 C, 22 V, 23 X, 24 Z, 26 S, …; [the full
 table](../abi.md)). Typed characters arrive as text, not keys.
-`ceangal.is_shortcut(mods)` is Cmd on Apple platforms and Ctrl elsewhere.
+`almide_ui.is_shortcut(mods)` is Cmd on Apple platforms and Ctrl elsewhere.
 
 On phones and tablets the on-screen keyboard opens when the user taps a
-text field, not when code focuses one. `ceangal.soft_keyboard()` tells
+text field, not when code focuses one. `almide_ui.soft_keyboard()` tells
 whether it is up, for example to show a row of extra keys above it, with
 `v.keeps_focus()` so tapping them leaves the field focused.
 
@@ -269,7 +269,7 @@ v.col(rows) |> v.scroll_y("list") |> v.grow(1.0)
 A `scroll_y` view scrolls its content when it is taller than the view.
 Give it a height, or `grow` in a column of fixed height. Mouse wheels,
 trackpads and touch drags (with momentum) scroll it. The key keeps the
-position across frames. `ceangal.scroll_to_end(key)` follows a growing
+position across frames. `almide_ui.scroll_to_end(key)` follows a growing
 list such as a log or a chat.
 
 ## Accessibility
@@ -299,7 +299,7 @@ that shows only an icon needs a label.
 Tests use the same tree: CI clicks labels in the web build
 (`tests/e2e/smoke_web.mjs --click LABEL`).
 
-`ceangal.toast(text)` shows a short message and has screen readers
+`almide_ui.toast(text)` shows a short message and has screen readers
 announce it. `w.alert(th, text)` is a banner for an error or a warning,
 and readers announce it at once. `w.tooltip(th, text, control)` explains a
 control. The
@@ -313,12 +313,12 @@ Type, Reduce Motion and Increase Contrast. Android and the browser have
 their own equivalents.
 
 - **Text size**: text views, fields and editors are drawn
-  `ceangal.font_scale()` times larger (0.8–2.0). The standard controls
+  `almide_ui.font_scale()` times larger (0.8–2.0). The standard controls
   grow to fit. Fixed sizes in your own code stay as they are; multiply by
   `font_scale()` where text has to fit.
-- **Less motion**: when `ceangal.reduce_motion()` is set, scrolling stops
+- **Less motion**: when `almide_ui.reduce_motion()` is set, scrolling stops
   when the finger lifts. Skip your own animations when it is set.
-- **More contrast**: when `ceangal.high_contrast()` is set, `w.system()`
+- **More contrast**: when `almide_ui.high_contrast()` is set, `w.system()`
   makes text and borders stronger. Your own colours can check it too.
 
 A test can set them with `prefer 150 reduce-motion more-contrast` (see
@@ -326,23 +326,23 @@ A test can set them with `prefer 150 reduce-motion more-contrast` (see
 
 ## Animation
 
-`ceangal.app(view) |> ceangal.on_frame((t) => …)`: called every frame
+`almide_ui.app(view) |> almide_ui.on_frame((t) => …)`: called every frame
 with the clock in ms while it returns true. Return false when the
 animation is done, so the app goes back to drawing only on input. To
 redraw after state changes from outside an event (a result, a timer),
-call `ceangal.invalidate()`.
+call `almide_ui.invalidate()`.
 
 ## Beyond views
 
 | | |
 |---|---|
-| [`ceangal.storage`](../api/ceangal.storage.md) | `get` / `set` / `remove` small strings that survive restarts; `secret_*` for tokens and keys (Keychain, Keystore, Credential Manager, libsecret) |
-| [`ceangal.http`](../api/ceangal.http.md) | `get`, `post_json`, `request`: the answer arrives in `on_result` (set `network = true`) |
-| `ceangal.asset(path)!`, `asset_text(path)!` | files bundled with the app (`[app] assets`) |
-| `ceangal.copy_text(s)` | the system clipboard, on every platform (paste arrives as text in the focused field) |
-| `ceangal.open_url(url)` | the system browser |
-| `ceangal.save_file(name, bytes)`, `open_text_file()` | save and open: the save / open panels on the desktop, a download and a file picker on the web, the share sheet and the document picker on iOS, the shared Downloads folder and the system file picker on Android; the result arrives in `on_result` |
-| `ceangal.set_title(s)` | the window's title |
+| [`almide_ui.storage`](../api/almide_ui.storage.md) | `get` / `set` / `remove` small strings that survive restarts; `secret_*` for tokens and keys (Keychain, Keystore, Credential Manager, libsecret) |
+| [`almide_ui.http`](../api/almide_ui.http.md) | `get`, `post_json`, `request`: the answer arrives in `on_result` (set `network = true`) |
+| `almide_ui.asset(path)!`, `asset_text(path)!` | files bundled with the app (`[app] assets`) |
+| `almide_ui.copy_text(s)` | the system clipboard, on every platform (paste arrives as text in the focused field) |
+| `almide_ui.open_url(url)` | the system browser |
+| `almide_ui.save_file(name, bytes)`, `open_text_file()` | save and open: the save / open panels on the desktop, a download and a file picker on the web, the share sheet and the document picker on iOS, the shared Downloads folder and the system file picker on Android; the result arrives in `on_result` |
+| `almide_ui.set_title(s)` | the window's title |
 
 Requests (`http`, files) return an id at once. The answer comes later,
 to the app's `on_result` handler:
@@ -356,7 +356,7 @@ fn result(id: Int, code: Int, body: Bytes) -> Unit =
   if id == req then status = if code == 200 then bytes.to_string_lossy(body) else "failed" else ()
 
 effect fn main() -> Unit =
-  ceangal.run(ceangal.app(view) |> ceangal.on_result((id, code, body) => result(id, code, body)))
+  almide_ui.run(almide_ui.app(view) |> almide_ui.on_result((id, code, body) => result(id, code, body)))
 ```
 
 (Pass `result` through a lambda as here. Using a top-level function with
@@ -369,12 +369,12 @@ Anything else (a sensor, a native SDK) is a [native extension](native.md).
 
 `v.custom(key, paint)` is a view that draws itself with `snaidhm`.
 `paint(x, y, w, h)` receives its laid-out rectangle in logical pixels.
-snaidhm draws in physical pixels, so multiply by `ceangal.pixel_scale()`:
+snaidhm draws in physical pixels, so multiply by `almide_ui.pixel_scale()`:
 
 ```almide
 fn dot(c: snaidhm.Color) -> v.View =
   v.custom("dot", (x, y, w, h) => {
-    let k = ceangal.pixel_scale()
+    let k = almide_ui.pixel_scale()
     let r = float.min(w, h) / 2.0 * k
     snaidhm.fill((x + w / 2.0) * k - r, (y + h / 2.0) * k - r, r * 2.0, r * 2.0, r, c)
   }) |> v.size(24.0, 24.0)

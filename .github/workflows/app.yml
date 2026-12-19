@@ -1,11 +1,11 @@
-# Reusable CI for a ceangal app in its own repository (docs/adr/0006):
+# Reusable CI for a Almide UI app in its own repository (docs/adr/0006):
 #
 #   jobs:
 #     app:
-#       uses: almide-graphics/ceangal2/.github/workflows/app.yml@v0.2.0
+#       uses: almide/almide-ui/.github/workflows/app.yml@v0.3.0
 #       secrets: inherit
 #
-# Builds the app for every platform with the framework its ceangal.toml
+# Builds the app for every platform with the framework its almide-ui.toml
 # names ([framework] version → tag v<version>, else main): the web build is
 # opened in headless Chrome, the macOS app started once, and the store
 # packages (AAB/APK, MSIX, Flatpak, iOS archive, Mac pkg) uploaded as
@@ -28,7 +28,7 @@ on:
         type: string
         default: ""
       framework:
-        description: a ceangal2 branch or tag to build with instead of the one ceangal.toml names
+        description: a almdui branch or tag to build with instead of the one almide-ui.toml names
         type: string
         default: ""
 
@@ -41,27 +41,27 @@ jobs:
         uses: actions/checkout@v4
         with: { path: app }
       - &framework
-        name: the framework ceangal.toml names
+        name: the framework almide-ui.toml names
         shell: bash
         run: |
-          ver="$(python3 -c "import tomllib,sys; print(tomllib.load(open(sys.argv[1],'rb')).get('framework',{}).get('version',''))" "app/${{ inputs.app }}/ceangal.toml")"
+          ver="$(python3 -c "import tomllib,sys; print(tomllib.load(open(sys.argv[1],'rb')).get('framework',{}).get('version',''))" "app/${{ inputs.app }}/almide-ui.toml")"
           ref="${{ inputs.framework }}"
           [ -n "$ref" ] || ref="${ver:+v$ver}"
-          git clone --quiet --depth 1 ${ref:+--branch "$ref"} https://github.com/almide-graphics/ceangal2 sdk
-          echo "CEANGAL_SDK=$GITHUB_WORKSPACE/sdk" >> "$GITHUB_ENV"
+          git clone --quiet --depth 1 ${ref:+--branch "$ref"} https://github.com/almide/almide-ui sdk
+          echo "ALMIDE_UI_SDK=$GITHUB_WORKSPACE/sdk" >> "$GITHUB_ENV"
           # normalised: upload-artifact refuses paths with ./ or ../
           app="$(python3 -c "import os,sys; print(os.path.normpath(sys.argv[1]))" "$GITHUB_WORKSPACE/app/${{ inputs.app }}")"
           echo "APP=$app" >> "$GITHUB_ENV"
-          echo "OUT=$app/$(python3 -c "import tomllib,sys; print(tomllib.load(open(sys.argv[1],'rb')).get('build',{}).get('out','build'))" "$app/ceangal.toml")" >> "$GITHUB_ENV"
+          echo "OUT=$app/$(python3 -c "import tomllib,sys; print(tomllib.load(open(sys.argv[1],'rb')).get('build',{}).get('out','build'))" "$app/almide-ui.toml")" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: dtolnay/rust-toolchain@stable
-      - run: sdk/tools/ceangal build web --app "$APP"
+      - run: sdk/tools/almdui build web --app "$APP"
       - name: the app's tests (tests/*.test) on the web build
-        run: if ls "$APP"/tests/*.test >/dev/null 2>&1; then sdk/tools/ceangal test web --app "$APP"; fi
+        run: if ls "$APP"/tests/*.test >/dev/null 2>&1; then sdk/tools/almdui test web --app "$APP"; fi
       - name: the page starts in headless Chrome (WebGPU)
         run: |
-          web="$(sdk/tools/ceangal env --app "$APP" | sed -n "s/^export APP_WEB_OUT='\(.*\)'$/\1/p")"
+          web="$(sdk/tools/almdui env --app "$APP" | sed -n "s/^export APP_WEB_OUT='\(.*\)'$/\1/p")"
           node sdk/tests/e2e/smoke_web.mjs "$web" ${{ inputs.click != '' && format('--click "{0}"', inputs.click) || '' }} --shot "$RUNNER_TEMP/web.png"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -93,13 +93,13 @@ jobs:
             echo "MAC_APP_IDENTITY=${{ secrets.MAC_APP_IDENTITY }}" >> "$GITHUB_ENV"
             echo "MAC_INSTALLER_IDENTITY=${{ secrets.MAC_INSTALLER_IDENTITY }}" >> "$GITHUB_ENV"
           fi
-      - run: sdk/tools/ceangal build macos --app "$APP"
+      - run: sdk/tools/almdui build macos --app "$APP"
       - name: the app's tests (tests/*.test) on the native build
-        run: if ls "$APP"/tests/*.test >/dev/null 2>&1; then sdk/tools/ceangal test native --app "$APP"; fi
+        run: if ls "$APP"/tests/*.test >/dev/null 2>&1; then sdk/tools/almdui test native --app "$APP"; fi
       - name: the sandboxed app starts
         run: |
           app="$(ls -d "$OUT"/macos/*.app | head -1)"
-          CEANGAL_EXIT_AFTER_MS=3000 "$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
+          ALMIDE_UI_EXIT_AFTER_MS=3000 "$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)"
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: "${{ env.OUT }}/macos/*.pkg" }
 
@@ -121,8 +121,8 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
-      - run: sdk/tools/ceangal build ios-sim --app "$APP"
-      - run: sdk/tools/ceangal build ios --app "$APP"
+      - run: sdk/tools/almdui build ios-sim --app "$APP"
+      - run: sdk/tools/almdui build ios --app "$APP"
       - uses: actions/upload-artifact@v4
         with: { name: ios, path: "${{ env.OUT }}/ios/*/export/*.ipa", if-no-files-found: ignore }
 
@@ -149,7 +149,7 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
             echo "ANDROID_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
           fi
-      - run: sdk/tools/ceangal build android --app "$APP"
+      - run: sdk/tools/almdui build android --app "$APP"
         env:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -169,7 +169,7 @@ jobs:
       - *checkout
       - *framework
       - uses: dtolnay/rust-toolchain@stable
-      - run: sdk/tools/ceangal build windows --app "$APP"
+      - run: sdk/tools/almdui build windows --app "$APP"
         env: { MSIX_PUBLISHER: "${{ secrets.MSIX_PUBLISHER }}" }
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "${{ env.OUT }}/msix/*.msix" }
@@ -186,6 +186,6 @@ jobs:
           sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder dbus desktop-file-utils python3-aiohttp python3-tomlkit python3-pil
           flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak --user install -y --noninteractive flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.freedesktop.Sdk.Extension.rust-stable//26.08 org.flatpak.Builder
-      - run: dbus-run-session -- sdk/tools/ceangal build linux --app "$APP"
+      - run: dbus-run-session -- sdk/tools/almdui build linux --app "$APP"
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "${{ env.OUT }}/flatpak/*.flatpak" }

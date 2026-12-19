@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# `ceangal doctor [target…]`: what each target needs on this machine and
+# `almdui doctor [target…]`: what each target needs on this machine and
 # whether it is there. Without targets it checks every one this OS can build
 # and only reports; with targets it fails when one of theirs is missing.
 set -uo pipefail
@@ -86,7 +86,7 @@ target() {
 common
 for t in "${targets[@]}"; do target "$t"; done
 echo
-if [ "$missing" -eq 0 ]; then echo "ceangal doctor: ready for ${targets[*]}"; exit 0; fi
-echo "ceangal doctor: $missing missing (above, each with how to get it)"
+if [ "$missing" -eq 0 ]; then echo "almdui doctor: ready for ${targets[*]}"; exit 0; fi
+echo "almdui doctor: $missing missing (above, each with how to get it)"
 [ "$strict" -eq 1 ] && exit 1
 exit 0

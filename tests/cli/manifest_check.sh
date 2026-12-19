@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# `ceangal.toml` checks (cli/src/check.almd): a manifest with one of each
+# `almide-ui.toml` checks (cli/src/check.almd): a manifest with one of each
 # mistake gets each error and warning, by name; the reference apps get none.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 dir="$(mktemp -d)"; trap 'rm -rf "$dir"' EXIT
 mkdir -p "$dir/src" && touch "$dir/src/main.almd"
-cat > "$dir/ceangal.toml" <<TOML
+cat > "$dir/almide-ui.toml" <<TOML
 [app]
 id = "dev.example.my-app"
 version = "1.0 beta"
@@ -24,7 +24,7 @@ version = "0.2.0"
 path = "$root"
 version = "0.2.0"
 TOML
-out="$("$root/tools/ceangal" info --app "$dir" 2>&1)" && { echo "FAIL: a broken ceangal.toml was accepted"; exit 1; }
+out="$("$root/tools/almdui" info --app "$dir" 2>&1)" && { echo "FAIL: a broken almide-ui.toml was accepted"; exit 1; }
 fail=0
 for want in \
   'unknown key [app] icon_backgroud (did you mean "icon_background"?)' \
@@ -41,8 +41,8 @@ for want in \
   if grep -qF -- "$want" <<<"$out"; then echo "ok   $want"; else echo "FAIL missing: $want"; fail=1; fi
 done
 for app in apps/playground apps/todo tests/apps/services; do
-  if "$root/tools/ceangal" info --app "$root/$app" 2>&1 | grep -q "ceangal.toml"; then
-    echo "FAIL $app: unexpected findings"; "$root/tools/ceangal" info --app "$root/$app"; fail=1
+  if "$root/tools/almdui" info --app "$root/$app" 2>&1 | grep -q "almide-ui.toml"; then
+    echo "FAIL $app: unexpected findings"; "$root/tools/almdui" info --app "$root/$app"; fail=1
   else echo "ok   $app is clean"; fi
 done
 [ $fail -eq 0 ] || { echo "$out"; exit 1; }

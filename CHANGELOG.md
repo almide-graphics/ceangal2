@@ -6,6 +6,16 @@ release. The release workflow takes the release notes from this file.
 
 ## Unreleased
 
+- **ceangal is now Almide UI** (breaking). The repository is
+  `almide/almide-ui`. In an app:
+  - `import ceangal…` → `import almide_ui…` (`almide_ui.run`,
+    `almide_ui.view`, …), and the export `ceangal_event` →
+    `almide_ui_event`;
+  - `ceangal.toml` → `almide-ui.toml`;
+  - the CLI `ceangal` → `almdui`, installed in `~/.almdui/bin`;
+  - `CEANGAL_*` environment variables → `ALMIDE_UI_*`;
+  - CI: `uses: almide/almide-ui/.github/workflows/app.yml@v0.3.0`.
+  Saved data stays where it was: it is kept under the app's id.
 - **Almide 0.71.3.** The build writes the capability grants Almide now
   asks for (`[permissions] native`, and `"."` for an app's own
   `[native]` code), so apps built with the CLI change nothing. Web builds

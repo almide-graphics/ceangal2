@@ -1,7 +1,7 @@
 name: almide-canary
 
 # Builds and tests the framework with the latest Almide release (or the one
-# given), so a release that breaks ceangal is known before the pin in
+# given), so a release that breaks Almide UI is known before the pin in
 # .almide-version moves. A failure opens an issue, or comments on the open
 # one for that version. Linux only: it checks the compiler, not the hosts.
 on:

@@ -15,12 +15,12 @@ fn main() {
     embed_packages();
 }
 
-/// The packages user programs may import (`import ceangal`, `import
+/// The packages user programs may import (`import almide_ui`, `import
 /// snaidhm.vector as vec`, …): this repository's own sources, embedded at the
 /// commit the playground was built from. Dependencies first. Module names
 /// follow the CLI resolver: `src/mod.almd` is the package name, `src/a/b.almd`
 /// is `<pkg>.a.b`. Tests are left out.
-const PACKAGES: &[&str] = &["snaidhm", "ceangal"];
+const PACKAGES: &[&str] = &["snaidhm", "almide_ui"];
 
 fn embed_packages() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");

@@ -16,7 +16,7 @@ const rustType = { Int: "i64", Float: "f64", Unit: null };
 
 let missing = 0;
 for (const [ns, fns] of Object.entries(manifest)) {
-  const rs = readFileSync(join(root, rustFile[ns] || `ceangal/native/${ns}.rs`), "utf8");
+  const rs = readFileSync(join(root, rustFile[ns] || `almide_ui/native/${ns}.rs`), "utf8");
   const js = readFileSync(join(root, jsFile[ns] || "hosts/web/host.js"), "utf8");
   // The JS namespace object: `const <ns> = { ... };`
   const m = js.match(new RegExp(`const ${ns} = \\{([\\s\\S]*?)\\n    \\};`));

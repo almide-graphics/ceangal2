@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>ceangal pixel harness</title>
+<title>almide_ui pixel harness</title>
 <body>
 <script type="module">
 import { start } from "/hosts/web/host.js";
@@ -9,7 +9,7 @@ const q = new URLSearchParams(location.search);
 const width = Number(q.get("w") || 800), height = Number(q.get("h") || 600), scale = Number(q.get("scale") || 1);
 const assets = JSON.parse(q.get("assets") || "{}");
 
-// Same script vocabulary as the native headless host (ceangal/native/host.rs).
+// Same script vocabulary as the native headless host (almide_ui/native/host.rs).
 async function runScript(host, script) {
   for (const cmd of script.split(";").map((s) => s.trim()).filter(Boolean)) {
     const sp = cmd.indexOf(" ");

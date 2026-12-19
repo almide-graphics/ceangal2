@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Every platform's icons for an app, from one picture (docs/adr/0006).
 
-    ceangal icons                       (or: python3 tools/app_icons.py)
+    almdui icons                       (or: python3 tools/app_icons.py)
 
-Reads the app's settings from the environment (`ceangal env`): APP_ICON, a
+Reads the app's settings from the environment (`almdui env`): APP_ICON, a
 1024 px square PNG drawn edge to edge (no rounded corners, the platforms
 add their own), and APP_ICON_BG for the grounds. Without APP_ICON the icon
 is the app name's initial on APP_ICON_BG. Writes, under APP_STORE (commit
@@ -38,7 +38,7 @@ def env(k, default=""):
 
 OUT = env("APP_STORE")
 if not OUT:
-    sys.exit("app_icons.py: APP_STORE is not set (run it as `ceangal icons`)")
+    sys.exit("app_icons.py: APP_STORE is not set (run it as `almdui icons`)")
 
 
 def rgb(hexstr):

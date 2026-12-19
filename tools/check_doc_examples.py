@@ -3,7 +3,7 @@
 
 Each block is checked on its own, on both targets (`almide check` and
 `--target wasm`), as a module made of:
-  - the imports any guide uses (ceangal, its modules, snaidhm),
+  - the imports any guide uses (almide_ui, its modules, snaidhm),
   - the guide's prelude, docs/guide/examples/<guide>.prelude.almd: the
     app-side names the snippets refer to (state, handlers, colours),
   - the block; a block that is one expression (it starts with `v.`, `ed.`,
@@ -23,12 +23,12 @@ ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "docs/guide"
 ALMIDE = ROOT / "tools/almide"
 
-IMPORTS = """import ceangal
-import ceangal.view as v
-import ceangal.widgets as w
-import ceangal.editor as ed
-import ceangal.storage as storage
-import ceangal.http as http
+IMPORTS = """import almide_ui
+import almide_ui.view as v
+import almide_ui.widgets as w
+import almide_ui.editor as ed
+import almide_ui.storage as storage
+import almide_ui.http as http
 import snaidhm
 """
 
@@ -66,7 +66,7 @@ def module_for(block: str, prelude: str) -> str:
     extra = [l for l in block.splitlines() if l.startswith("import ") and l not in IMPORTS.splitlines()]
     body = "\n".join(lines).strip()
     first = body.split("\n", 1)[0]
-    if re.match(r"^(v|ed|w|ceangal|snaidhm)\.", first):
+    if re.match(r"^(v|ed|w|almide_ui|snaidhm)\.", first):
         body = "fn __example() -> v.View =\n" + "\n".join("  " + l for l in body.splitlines())
     return IMPORTS + "".join(l + "\n" for l in extra) + "\n" + prelude + "\n" + body + "\n"
 
@@ -84,13 +84,13 @@ def check(src: str, work: Path) -> list:
 
 
 def main():
-    work = Path(tempfile.mkdtemp(prefix="ceangal-docs-"))
+    work = Path(tempfile.mkdtemp(prefix="almide_ui-docs-"))
     (work / "src").mkdir()
     (work / "almide.toml").write_text(
         f'[package]\nname = "docexamples"\nversion = "0.1.0"\n\n[dependencies]\n'
-        f'ceangal = {{ path = "{ROOT / "ceangal"}" }}\nsnaidhm = {{ path = "{ROOT / "snaidhm"}" }}\n'
-        f'\n[permissions]\nnative = ["ceangal", "snaidhm", "."]\n'
-        f'\n[permissions.of.ceangal]\nnative = ["snaidhm"]\n')
+        f'almide_ui = {{ path = "{ROOT / "almide_ui"}" }}\nsnaidhm = {{ path = "{ROOT / "snaidhm"}" }}\n'
+        f'\n[permissions]\nnative = ["almide_ui", "snaidhm", "."]\n'
+        f'\n[permissions.of.almide_ui]\nnative = ["snaidhm"]\n')
     failed = checked = skipped = 0
     for md in sorted(GUIDE.glob("*.md")):
         prelude_file = GUIDE / "examples" / (md.stem + ".prelude.almd")

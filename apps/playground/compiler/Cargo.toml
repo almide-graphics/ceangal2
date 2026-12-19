@@ -2,7 +2,7 @@
 name = "almide-compiler-service"
 version = "0.1.0"
 edition = "2021"
-description = "The Almide compiler as a library for the ceangal2 playground: check, compile to wasm/Rust, AST"
+description = "The Almide compiler as a library for the almdui playground: check, compile to wasm/Rust, AST"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

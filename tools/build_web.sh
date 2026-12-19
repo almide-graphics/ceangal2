@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the app for the web into $APP_WEB_OUT (`[web] out`, default
-# <build out>/web; the playground's is dist/web, what GitHub Pages serves). The app: `ceangal build web`, else
-# $CEANGAL_APP (default apps/playground).
+# <build out>/web; the playground's is dist/web, what GitHub Pages serves). The app: `almdui build web`, else
+# $ALMIDE_UI_APP (default apps/playground).
 #
 #   index.html, boot.js, manifest.webmanifest   tools/templates/web, filled in
 #   <key>.wasm                                  the app
@@ -21,7 +21,7 @@ rm -rf "$out"
 mkdir -p "$out"
 build="$(app_build_dir web)"
 # Almide 0.71 refuses a wasm build whose memory-safety certificate leaves a
-# function uncertified. A few of ceangal's event handlers call a handler held
+# function uncertified. A few of Almide UI's event handlers call a handler held
 # in a record field and unwrap its result, and linebreak.rule joins nested
 # branches; the certifier does not cover those shapes yet. The build names them
 # on every run instead of stopping; drop the flag when Almide certifies them.
@@ -29,10 +29,10 @@ build="$(app_build_dir web)"
 node "$root/tests/wasm_stubs.mjs" "$out/$APP_KEY.wasm"
 # Then shrunk with the pinned wasm-opt -Oz, repeated until it stops gaining
 # (--converge; ADR 0015), unless
-# CEANGAL_WASM_OPT=0 (`ceangal dev` skips it for quick reloads). The
+# ALMIDE_UI_WASM_OPT=0 (`almdui dev` skips it for quick reloads). The
 # features are the ones Almide's wasm uses; the stub check above runs on
 # Almide's own bytes, which inlining would blur.
-if [ "${CEANGAL_WASM_OPT:-1}" != 0 ]; then
+if [ "${ALMIDE_UI_WASM_OPT:-1}" != 0 ]; then
   before=$(wc -c < "$out/$APP_KEY.wasm")
   "$root/tools/wasm-opt" -Oz --converge --enable-bulk-memory --enable-bulk-memory-opt --enable-sign-ext --enable-mutable-globals \
     --enable-nontrapping-float-to-int --enable-multivalue --enable-tail-call --enable-simd "$out/$APP_KEY.wasm" -o "$out/$APP_KEY.opt.wasm"

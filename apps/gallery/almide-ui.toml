@@ -1,0 +1,16 @@
+# Every almide_ui.widgets control on one screen: the reference for how they
+# look, and what CI clicks through (tests/e2e/smoke_web.mjs).
+[app]
+id = "dev.almide.ui.gallery"
+name = "Gallery"
+description = "The almide_ui standard controls"
+icon_background = "#1A1B26"
+
+[framework]
+path = "../.."
+
+[build]
+out = "../../out/gallery"
+
+[store]
+dir = "../../out/gallery/store"

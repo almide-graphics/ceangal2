@@ -6,7 +6,7 @@
 #   tools/build_flatpak.sh     → $APP_OUT/flatpak/<linux id>.flatpak
 #
 # The app's own <store>/linux/<linux id>.{yml,desktop,metainfo.xml} are used
-# when present; otherwise they are written from ceangal.toml (a metainfo
+# when present; otherwise they are written from almide-ui.toml (a metainfo
 # without screenshots builds, but Flathub's linter wants them: add your own
 # file before submitting).
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/tools/app_env.sh"
 id="$APP_LINUX_ID"
-export CEANGAL_APP_ID="$id"
+export ALMIDE_UI_APP_ID="$id"
 out="$APP_OUT/flatpak"
 stage="$out/stage"
 rm -rf "$stage" "$out/build" "$out/repo"; mkdir -p "$stage/linux"
@@ -49,7 +49,7 @@ flatpak run --command=flatpak-builder-lint org.flatpak.Builder appstream "$stage
 flatpak build-bundle "$out/repo" "$out/$id.flatpak" "$id"
 
 # Flathub's linter on the manifest and the built repository. With a
-# metainfo written from ceangal.toml (no screenshots, a one-line
+# metainfo written from almide-ui.toml (no screenshots, a one-line
 # description) its findings are warnings: the app is not ready for Flathub
 # until it has its own.
 lint() {
