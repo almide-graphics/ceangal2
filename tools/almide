@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Pinned Almide toolchain. Downloads the release named in .almide-version into
 # .tools/ on first use, then execs it. CI and local builds go through this.
+# ALMIDE_VERSION=<x.y.z> uses another release (tools/almide_canary.sh).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ver="$(tr -d '[:space:]' < "$root/.almide-version")"
+ver="${ALMIDE_VERSION:-$(tr -d '[:space:]' < "$root/.almide-version")}"
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) asset=almide-macos-aarch64 ;;
   Darwin-x86_64) asset=almide-macos-x86_64 ;;

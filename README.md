@@ -1,27 +1,46 @@
 # ceangal2
 
-ceangal, rebuilt so that **one Almide program runs unchanged on the web, iOS,
-macOS, Android, Windows and Linux** — and the Almide Playground built on it.
+**One Almide program, a real app on the web, iOS, Android, macOS, Windows
+and Linux.** ceangal draws every pixel itself on the GPU, so the app looks
+and behaves the same everywhere, and `ceangal build` turns it into each
+store's package.
 
-Every pixel is drawn by [snaidhm](snaidhm/) through one small host ABI
-([docs/abi.md](docs/abi.md)); the browser and each native platform only
-implement that ABI.
+![The starter app on the web, macOS and iOS](docs/images/platforms.png)
 
-```
-cli/              the ceangal CLI: new, dev, build, run, doctor (docs/adr/0006, 0007)
-apps/playground   the Almide Playground (editor, runner, user GUI programs)
-apps/todo         the demo app
-apps/demo         the M0 demo
-ceangal/          UI framework: views, flex layout, events, text, widgets
-  native/         Rust host for native builds (window, input, IME, storage…)
-snaidhm/          renderer: instanced SDF quads, glyph atlas, images
-  native/gpu.rs   wgpu implementation of the gpu namespace
-hosts/web/        JS host (WebGPU) — the same ABI for browsers
-abi/              generated ABI manifest (tools/gen_bindings.py)
-tools/            per-platform build and packaging scripts the CLI runs
-store/            store listings, assets, checklists
-docs/guide        the guide; docs/api, the generated API reference
-```
+**Try it in the browser:** the [Almide Playground](https://almide-graphics.github.io/ceangal2/)
+is a ceangal app, built from `apps/playground` in this repository.
+
+## Why ceangal
+
+- **One source, six platforms.** The same `src/main.almd` runs as wasm in
+  the browser (WebGPU) and as a native binary everywhere else (wgpu). It is
+  not a web view.
+- **Store packages included.** `ceangal build` makes the Play bundle, the
+  Xcode archive, the Mac App Store `.pkg`, the MSIX and the Flathub bundle
+  ([stores and signing](docs/guide/stores.md)).
+- **Screen readers work.** Every control is in an accessibility tree that
+  reaches VoiceOver, TalkBack and the browser (ARIA), with focus and
+  keyboard navigation ([ADR 0002](docs/adr/0002-accessibility-tree.md)).
+- **Text beyond Latin.** Arabic and Indic shaping, right-to-left editing,
+  Unicode line breaking and colour emoji, checked against HarfBuzz and the
+  Unicode test files.
+- **Checked on every platform, on every push.** CI builds all six, runs
+  the apps headless or in emulators and simulators, and compares web and
+  native pixels.
+- **Small on the web.** The starter app is a 160 KB wasm file.
+
+### Compared with GPUI
+
+[GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), the framework Zed is built with, is the
+closest relative: it also draws the whole UI on the GPU with its own
+renderer. The difference is where the app runs.
+
+| | ceangal | GPUI |
+|---|---|---|
+| language | Almide | Rust |
+| platforms | web, iOS, Android, macOS, Windows, Linux | desktop (macOS, Windows, Linux) |
+| renderer | snaidhm (wgpu, WebGPU in the browser) | its own, per platform |
+| packaging | store packages from the CLI | up to the app |
 
 ## Make an app
 
@@ -39,8 +58,9 @@ ceangal doctor             # what each platform needs on this machine
 The [guide](docs/guide/README.md) covers the rest: [getting
 started](docs/guide/getting-started.md), [building UI](docs/guide/ui.md),
 [`ceangal.toml`](docs/guide/ceangal-toml.md), [the CLI](docs/guide/cli.md),
-[stores and signing](docs/guide/stores.md) and [native
-extensions](docs/guide/native.md), plus the generated [API
+[stores and signing](docs/guide/stores.md), [native
+extensions](docs/guide/native.md) and [versions and
+compatibility](docs/guide/versions.md), plus the generated [API
 reference](docs/api/README.md). An app's CI is one line,
 `uses: almide-graphics/ceangal2/.github/workflows/app.yml@v0.2.0`;
 [ceangal-hello](https://github.com/almide-graphics/ceangal-hello) is an app

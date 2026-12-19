@@ -6,6 +6,21 @@ release. The release workflow takes the release notes from this file.
 
 ## Unreleased
 
+- **Almide 0.71.3.** The build writes the capability grants Almide now
+  asks for (`[permissions] native`, and `"."` for an app's own
+  `[native]` code), so apps built with the CLI change nothing. Web builds
+  pass `--allow-incomplete-verification`: four framework functions are
+  not yet covered by Almide's memory-safety certificate
+  (almide/almide#5535, almide/almide#5536). The wasm is SIMD, and wasm
+  budgets are todo 184 KB and gallery 210 KB.
+- New apps and the guide no longer pin closure-only functions with
+  `let keep_x = x`: almide/almide#3296 is fixed.
+- [Versions and compatibility](docs/guide/versions.md): which Almide each
+  release pins, what is public API, and how the version number moves.
+- `almide-canary`: CI builds and tests with the latest Almide release
+  every day and opens an issue when it breaks something.
+  `tools/almide_canary.sh <version>` runs the same steps locally, and
+  `ALMIDE_VERSION` makes `tools/almide` use another release.
 - **Almide 0.69.1** (breaking): host fills are effects. The host writes
   straight into an `ffi.alloc` Region, so `storage.get`,
   `storage.secret_get`, `ceangal.asset` and `ceangal.asset_text` are

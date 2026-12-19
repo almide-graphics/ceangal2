@@ -25,15 +25,9 @@ widget objects to keep: a view is a value built fresh each frame.
 more handlers: [`ceangal`](../api/ceangal.md) has `background`, `on_key`,
 `on_text`, `on_frame` and `on_result`.
 
-Two things every app file has, both because of open Almide issues:
+Every app file also has the export the web host calls into:
 
 ```almide
-// A function called only from inside a closure must also be referenced at
-// the top level, or the wasm build drops it (almide/almide#3296):
-fn add() -> Unit = { count = count + 1 }
-let keep_add = add
-
-// The web host calls into the app through this export:
 @export(wasm, "ceangal_event")
 effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
   ceangal.dispatch(kind, a, b, x, y, z, w)!

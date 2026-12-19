@@ -29,7 +29,7 @@ to get what is missing:
 ```console
 $ ceangal doctor
 common
-  ok       Almide 0.66.0 (tools/almide downloads it)
+  ok       Almide 0.71.3 (tools/almide downloads it)
   ok       cargo (Rust)
   …
 ios
@@ -71,9 +71,6 @@ import ceangal.widgets as w
 var count = 0
 
 fn bump() -> Unit = { count = count + 1 }
-
-// Functions reached only from closures (almide/almide#3296).
-let keep_bump = bump
 
 fn view() -> v.View = {
   // light or dark, as the system is (and it follows when that changes)

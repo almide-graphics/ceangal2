@@ -15,9 +15,6 @@ var count = 0
 
 fn bump() -> Unit = { count = count + 1 }
 
-// Functions reached only from closures (almide/almide#3296).
-let keep_bump = bump
-
 fn view() -> v.View = {
   // light or dark, as the system is (and it follows when that changes)
   let th = w.system()

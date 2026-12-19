@@ -16,6 +16,8 @@ Android, Windows and Linux, ready for each platform's store.
    and what each store needs from you.
 7. [Native extensions](native.md): your own Rust (and JavaScript for the
    web) behind an Almide function.
+8. [Versions and compatibility](versions.md): which Almide each release
+   uses, what is public API, and when the version number says it breaks.
 
 The [API reference](../api/README.md) is generated from the sources. The
 design decisions are in [../adr](../adr), and the host ABI every platform

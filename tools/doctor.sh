@@ -37,7 +37,7 @@ android_home="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 
 common() {
   echo "common"
-  check "Almide $(tr -d '[:space:]' < "$root/.almide-version") (tools/almide downloads it)" \
+  check "Almide ${ALMIDE_VERSION:-$(tr -d '[:space:]' < "$root/.almide-version")} (tools/almide downloads it)" \
     "check the network: tools/almide fetches github.com/almide/almide releases" "$root/tools/almide" --version
   check "cargo (Rust)" "https://rustup.rs" has cargo
   check "rustup" "https://rustup.rs" test -x "$rustup"
