@@ -8,3 +8,6 @@ snaidhm = { path = "../../snaidhm" }
 
 [permissions]
 native = ["ceangal", "snaidhm"]
+
+[permissions.of.ceangal]
+native = ["snaidhm"]

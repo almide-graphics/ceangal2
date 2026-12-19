@@ -42,8 +42,10 @@ flatpak run --command=flatpak-builder-lint org.flatpak.Builder appstream "$stage
 # Built the way Flathub builds it: flathub-build (in org.flatpak.Builder)
 # runs flatpak-builder with Flathub's options, mirrors the metainfo's
 # screenshots and remote icons and commits them, so the linter sees what
-# Flathub's infrastructure would publish.
-(cd "$out" && rm -rf repo builddir && flatpak run --command=flathub-build org.flatpak.Builder "$id.yml")
+# Flathub's infrastructure would publish. No rofiles-fuse: on current
+# Ubuntu runners its fusermount cannot mount from inside the sandbox
+# ("file descriptor 4 is not a socket"); Flathub's own CI turns it off too.
+(cd "$out" && rm -rf repo builddir && flatpak run --command=flathub-build org.flatpak.Builder --disable-rofiles-fuse "$id.yml")
 flatpak build-bundle "$out/repo" "$out/$id.flatpak" "$id"
 
 # Flathub's linter on the manifest and the built repository. With a

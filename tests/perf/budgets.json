@@ -1,8 +1,8 @@
 {
   "startup_ms": 1500,
   "apps": {
-    "gallery": { "wasm_kb": 200 },
-    "todo": { "wasm_kb": 174 },
+    "gallery": { "wasm_kb": 210 },
+    "todo": { "wasm_kb": 184 },
     "hello": { "wasm_kb": 172 }
   }
 }

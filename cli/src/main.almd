@@ -206,9 +206,13 @@ let EDITOR_HEADER = "# Written by ceangal for editors and `almide check` (not co
 // app keeps its own (one without the header).
 effect fn editor_manifest(app: mf.App, sdk: String) -> Result[Unit, String] = {
   let file = app.dir + "/almide.toml"
+  let own = if app.native_dir != "" then ", \".\"" else ""
   let text = EDITOR_HEADER + "\n[package]\nname = \"" + app.key + "\"\nversion = \"" + app.version + "\"\n\n[dependencies]\n"
     + "ceangal = { path = \"" + sdk + "/ceangal\" }\nsnaidhm = { path = \"" + sdk + "/snaidhm\" }\n"
-    + "\n[permissions]\nnative = [\"ceangal\", \"snaidhm\"]\n"
+    // An app with its own native modules grants them to itself and to
+    // ceangal, which reaches them through the app's view and handlers.
+    + "\n[permissions]\nnative = [\"ceangal\", \"snaidhm\"" + own + "]\n"
+    + "\n[permissions.of.ceangal]\nnative = [\"snaidhm\"" + own + "]\n"
   let current = if fs.exists(file) then fs.read_text(file)! else ""
   if current == text or (current != "" and not string.starts_with(current, EDITOR_HEADER)) then ok(())
   else fs.write_text(file, text)

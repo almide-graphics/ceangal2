@@ -7,7 +7,7 @@ work="$here/target/progs"; rm -rf "$work"; mkdir -p "$work"
 build() { # name, dir with .almd files
   local d="$work/src-$1"; mkdir -p "$d/src"; cp "$2"/*.almd "$d/src/"
   printf '[package]\nname = "p"\nversion = "0.1.0"\n' > "$d/almide.toml"
-  (cd "$d" && "$root/tools/almide" build src/main.almd --target wasm -o "$work/$1.wasm" >/dev/null)
+  (cd "$d" && "$root/tools/almide" build src/main.almd --target wasm --allow-incomplete-verification -o "$work/$1.wasm" >/dev/null)
 }
 build heavy "$here/progs/heavy"
 for ex in fizzbuzz mandelbrot fern voronoi mini-markdown; do build "$ex" "$root/apps/playground/assets/examples/$ex"; done

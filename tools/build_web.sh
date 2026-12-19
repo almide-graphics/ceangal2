@@ -20,7 +20,12 @@ app_icons
 rm -rf "$out"
 mkdir -p "$out"
 build="$(app_build_dir web)"
-(cd "$build" && "$root/tools/almide" build "$APP_ENTRY" --target wasm -o "$out/$APP_KEY.wasm")
+# Almide 0.71 refuses a wasm build whose memory-safety certificate leaves a
+# function uncertified. A few of ceangal's event handlers call a handler held
+# in a record field and unwrap its result, and linebreak.rule joins nested
+# branches; the certifier does not cover those shapes yet. The build names them
+# on every run instead of stopping; drop the flag when Almide certifies them.
+(cd "$build" && "$root/tools/almide" build "$APP_ENTRY" --target wasm --allow-incomplete-verification -o "$out/$APP_KEY.wasm")
 node "$root/tests/wasm_stubs.mjs" "$out/$APP_KEY.wasm"
 # Then shrunk with the pinned wasm-opt -Oz, repeated until it stops gaining
 # (--converge; ADR 0015), unless
@@ -30,7 +35,7 @@ node "$root/tests/wasm_stubs.mjs" "$out/$APP_KEY.wasm"
 if [ "${CEANGAL_WASM_OPT:-1}" != 0 ]; then
   before=$(wc -c < "$out/$APP_KEY.wasm")
   "$root/tools/wasm-opt" -Oz --converge --enable-bulk-memory --enable-bulk-memory-opt --enable-sign-ext --enable-mutable-globals \
-    --enable-nontrapping-float-to-int --enable-multivalue --enable-tail-call "$out/$APP_KEY.wasm" -o "$out/$APP_KEY.opt.wasm"
+    --enable-nontrapping-float-to-int --enable-multivalue --enable-tail-call --enable-simd "$out/$APP_KEY.wasm" -o "$out/$APP_KEY.opt.wasm"
   mv "$out/$APP_KEY.opt.wasm" "$out/$APP_KEY.wasm"
   echo "wasm-opt -Oz: $before → $(wc -c < "$out/$APP_KEY.wasm" | tr -d ' ') bytes"
 fi

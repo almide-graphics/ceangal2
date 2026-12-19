@@ -1,3 +1,0 @@
-# almide.lock — auto-generated, do not edit
-
-snaidhm = { git = "", ref = "main", commit = "b3ddfea7415aa03fe9d35a4e5d903be881432575" }

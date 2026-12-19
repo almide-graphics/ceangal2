@@ -7,4 +7,7 @@ ceangal = { path = "../../ceangal" }
 snaidhm = { path = "../../snaidhm" }
 
 [permissions]
-native = ["ceangal", "snaidhm"]
+native = ["ceangal", "snaidhm", "."]
+
+[permissions.of.ceangal]
+native = ["snaidhm", "."]

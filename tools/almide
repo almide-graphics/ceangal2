@@ -20,7 +20,13 @@ if [[ ! -x "$bin" ]]; then
   if [[ $asset == almide-windows-* ]]; then
     # Since v0.69.0 the Windows zip has the tarballs' top-level folder
     # (almide/almide#3359), so it unpacks where they do.
-    curl -fsSL "$url.zip" -o "$root/.tools/$ver/a.zip" && (cd "$root/.tools/$ver" && unzip -qo a.zip)
+    # The windows-latest image stopped shipping unzip; PowerShell is always there.
+    curl -fsSL "$url.zip" -o "$root/.tools/$ver/a.zip"
+    if command -v unzip >/dev/null; then
+      (cd "$root/.tools/$ver" && unzip -qo a.zip)
+    else
+      (cd "$root/.tools/$ver" && powershell.exe -NoProfile -Command "Expand-Archive -Force -Path a.zip -DestinationPath .")
+    fi
   else
     curl -fsSL "$url.tar.gz" | tar xz -C "$root/.tools/$ver"
   fi
