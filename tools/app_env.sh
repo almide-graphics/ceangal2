@@ -39,7 +39,11 @@ app_build_dir() {
   build="$CEANGAL_SDK/out/build/$APP_KEY-$1"
   rm -rf "$build"; mkdir -p "$build"
   entry_dir="$(dirname "$APP_ENTRY")"
-  ln -s "$APP_DIR/$entry_dir" "$build/$entry_dir"
+  # A copy, not a link: almide resolves the entry's links before it looks
+  # for almide.toml, and through a link the app's own manifest (without
+  # these [native-deps]) would govern the build.
+  mkdir -p "$(dirname "$build/$entry_dir")"
+  cp -R "$APP_DIR/$entry_dir" "$build/$entry_dir"
   # An app with its own native modules grants them too ("." is this package).
   local own=""
   [ -n "$APP_NATIVE_DIR" ] && { ln -s "$APP_NATIVE_DIR" "$build/native"; own=', "."'; }
