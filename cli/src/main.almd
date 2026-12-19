@@ -79,7 +79,7 @@ effect fn sdk_of(app: mf.App) -> Result[String, String] =
         let dir = home + "/.almdui/sdk/" + app.sdk_version
         if fs.exists(dir + "/almide_ui") then ok(dir)
         else {
-          dev.say("Fetching the almide_ui framework " + app.sdk_version + "…")
+          dev.say("Fetching the Almide UI framework " + app.sdk_version + "…")
           let code = sh.run("git", ["-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", "v" + app.sdk_version, "https://github.com/almide/almide-ui", dir])
           if code == 0 then ok(dir) else err("could not fetch Almide UI " + app.sdk_version)
         }

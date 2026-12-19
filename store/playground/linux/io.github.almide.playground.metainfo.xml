@@ -17,7 +17,7 @@
     <ul>
       <li>The Almide compiler itself compiles your code, and it runs in a sandbox on your computer</li>
       <li>Programs that print SVG, PPM or simple HTML show up in the Visual tab</li>
-      <li>Build GUI apps with the almide_ui framework and use them inside the playground</li>
+      <li>Build GUI apps with the Almide UI framework and use them inside the playground</li>
       <li>Syntax highlighting, errors as you type, multiple files, light and dark themes</li>
       <li>Examples from Hello World to parsers and graphics</li>
       <li>Share a whole project in one link, or export it as a buildable project</li>

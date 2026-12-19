@@ -1,11 +1,11 @@
 import almide_ui
 import almide_ui.view as v
-import almide_ui.editor as ed
+import almide_ui.editor
 import snaidhm
 
 var todos: List[Todo] = [
   { id: 1, title: "Try the playground", done: true },
-  { id: 2, title: "Write a almide_ui app", done: false },
+  { id: 2, title: "Write an Almide UI app", done: false },
 ]
 
 // Todo — the Almide UI demo app. Type a task and press Enter; click a task to
@@ -14,14 +14,14 @@ var todos: List[Todo] = [
 type Todo = { id: Int, title: String, done: Bool }
 
 var next_id = 3
-var field = ed.text_field("", "What needs doing?")
+var field = editor.text_field("", "What needs doing?")
 
 fn add() -> Unit = {
-  let title = string.trim(ed.to_string(field))
+  let title = string.trim(editor.to_string(field))
   if title != "" then {
     todos = todos + [{ id: next_id, title: title, done: false }]
     next_id = next_id + 1
-    field = ed.set_text(field, "")
+    field = editor.set_text(field, "")
   } else ()
 }
 
@@ -37,7 +37,7 @@ fn clear_done() -> Unit = {
   todos = list.filter(todos, (t) => not t.done)
 }
 
-fn set_field(e: ed.Editor) -> Unit = { field = e }
+fn set_field(e: editor.Editor) -> Unit = { field = e }
 
 // Functions reached only from closures (almide/almide#3296).
 let keep_add = add
@@ -67,7 +67,7 @@ fn item(t: Todo) -> v.View = {
 fn view() -> v.View = {
   var rows: List[v.View] = [
     v.text("Todo") |> v.font(28.0) |> v.bold() |> v.color(INK),
-    ed.field("new", () => field, (e) => set_field(e), ed.dark_theme())
+    editor.field("new", () => field, (e) => set_field(e), editor.dark_theme())
       |> v.h(40.0) |> v.rounded(8.0) |> v.bg(CARD) |> v.clip() |> v.label("New task")
       |> v.on_key((phase, code, mods) => if phase != 1 and code == 1 then { add(); true } else false),
   ]
