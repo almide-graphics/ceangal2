@@ -4,7 +4,7 @@
 // web/boot.js), the second from a bundled asset.
 
 import ffi
-import almide_ui
+import almide_ui.runtime as almide_ui
 import almide_ui.view as v
 import almide_ui.storage as storage
 import almide_ui.http as http
@@ -61,7 +61,7 @@ effect fn save() -> Unit = {
 // Functions reached only from closures (almide/almide#3296).
 let keep_save = save
 
-fn view() -> v.View =
+fn view() -> v.ViewNode =
   v.col([
     v.text(twiced()) |> v.label(twiced()),
     v.text(bundled) |> v.label(bundled),

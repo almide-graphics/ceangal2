@@ -63,12 +63,12 @@ type Painter = (Float, Float, Float, Float) -> Unit
 A custom node paints itself into its laid-out rect (logical px) and may
 claim pointer events. `key` identifies it across frames.
 
-### `View`
+### `ViewNode`
 
 ```almide
-type View = {
+type ViewNode = {
   kind: Int,
-  children: List[View],
+  children: List[ViewNode],
   content: String,
   style: Style,
   key: String,
@@ -110,7 +110,7 @@ type View = {
 ### `text`
 
 ```almide
-pub fn text(content: String) -> View
+pub fn text(content: String) -> ViewNode
 ```
 
 One line of text in the style's font, size and colour.
@@ -118,7 +118,7 @@ One line of text in the style's font, size and colour.
 ### `col`
 
 ```almide
-pub fn col(children: List[View]) -> View
+pub fn col(children: List[ViewNode]) -> ViewNode
 ```
 
 Children stacked top to bottom.
@@ -126,7 +126,7 @@ Children stacked top to bottom.
 ### `row`
 
 ```almide
-pub fn row(children: List[View]) -> View
+pub fn row(children: List[ViewNode]) -> ViewNode
 ```
 
 Children side by side, left to right.
@@ -134,7 +134,7 @@ Children side by side, left to right.
 ### `wrap_row`
 
 ```almide
-pub fn wrap_row(children: List[View]) -> View
+pub fn wrap_row(children: List[ViewNode]) -> ViewNode
 ```
 
 A row whose children flow onto further lines when they do not fit.
@@ -142,7 +142,7 @@ A row whose children flow onto further lines when they do not fit.
 ### `box`
 
 ```almide
-pub fn box(child: View) -> View
+pub fn box(child: ViewNode) -> ViewNode
 ```
 
 A container of one child (to give it padding, a background, a border).
@@ -150,7 +150,7 @@ A container of one child (to give it padding, a background, a border).
 ### `with_child`
 
 ```almide
-pub fn with_child(v: View, child: View) -> View
+pub fn with_child(v: ViewNode, child: ViewNode) -> ViewNode
 ```
 
 The view with one more child after its others (on top of them, when it
@@ -159,7 +159,7 @@ is absolute).
 ### `empty`
 
 ```almide
-pub fn empty() -> View
+pub fn empty() -> ViewNode
 ```
 
 A box with nothing in it: a swatch, a divider, a placeholder.
@@ -167,7 +167,7 @@ A box with nothing in it: a swatch, a divider, a placeholder.
 ### `spacer`
 
 ```almide
-pub fn spacer() -> View
+pub fn spacer() -> ViewNode
 ```
 
 Takes the free space along a row or column, pushing what follows to the end.
@@ -175,7 +175,7 @@ Takes the free space along a row or column, pushing what follows to the end.
 ### `custom`
 
 ```almide
-pub fn custom(key: String, paint: Painter) -> View
+pub fn custom(key: String, paint: Painter) -> ViewNode
 ```
 
 A view that paints itself: `paint(x, y, w, h)` gets its laid-out rect in
@@ -186,7 +186,7 @@ logical px each frame (draw with snaidhm, in physical px: × almide_ui.pixel_sca
 ### `w`
 
 ```almide
-pub fn w(v: View, width: Float) -> View
+pub fn w(v: ViewNode, width: Float) -> ViewNode
 ```
 
 Width in logical px.
@@ -194,7 +194,7 @@ Width in logical px.
 ### `h`
 
 ```almide
-pub fn h(v: View, height: Float) -> View
+pub fn h(v: ViewNode, height: Float) -> ViewNode
 ```
 
 Height in logical px.
@@ -202,7 +202,7 @@ Height in logical px.
 ### `size`
 
 ```almide
-pub fn size(v: View, width: Float, height: Float) -> View
+pub fn size(v: ViewNode, width: Float, height: Float) -> ViewNode
 ```
 
 Width and height in logical px.
@@ -210,7 +210,7 @@ Width and height in logical px.
 ### `w_pct`
 
 ```almide
-pub fn w_pct(v: View, pct: Float) -> View
+pub fn w_pct(v: ViewNode, pct: Float) -> ViewNode
 ```
 
 Width as a percentage of the parent's inner width.
@@ -218,7 +218,7 @@ Width as a percentage of the parent's inner width.
 ### `h_pct`
 
 ```almide
-pub fn h_pct(v: View, pct: Float) -> View
+pub fn h_pct(v: ViewNode, pct: Float) -> ViewNode
 ```
 
 Height as a percentage of the parent's inner height.
@@ -226,7 +226,7 @@ Height as a percentage of the parent's inner height.
 ### `fill`
 
 ```almide
-pub fn fill(v: View) -> View
+pub fn fill(v: ViewNode) -> ViewNode
 ```
 
 All of the parent's inner width and height.
@@ -234,7 +234,7 @@ All of the parent's inner width and height.
 ### `min_w`
 
 ```almide
-pub fn min_w(v: View, x: Float) -> View
+pub fn min_w(v: ViewNode, x: Float) -> ViewNode
 ```
 
 At least this wide (logical px), whatever flex does.
@@ -242,7 +242,7 @@ At least this wide (logical px), whatever flex does.
 ### `min_h`
 
 ```almide
-pub fn min_h(v: View, x: Float) -> View
+pub fn min_h(v: ViewNode, x: Float) -> ViewNode
 ```
 
 At least this tall.
@@ -250,7 +250,7 @@ At least this tall.
 ### `max_w`
 
 ```almide
-pub fn max_w(v: View, x: Float) -> View
+pub fn max_w(v: ViewNode, x: Float) -> ViewNode
 ```
 
 At most this wide.
@@ -258,7 +258,7 @@ At most this wide.
 ### `max_h`
 
 ```almide
-pub fn max_h(v: View, x: Float) -> View
+pub fn max_h(v: ViewNode, x: Float) -> ViewNode
 ```
 
 At most this tall.
@@ -268,7 +268,7 @@ At most this tall.
 ### `padding`
 
 ```almide
-pub fn padding(v: View, all: Float) -> View
+pub fn padding(v: ViewNode, all: Float) -> ViewNode
 ```
 
 Space inside the view on all four sides.
@@ -276,7 +276,7 @@ Space inside the view on all four sides.
 ### `px`
 
 ```almide
-pub fn px(v: View, x: Float) -> View
+pub fn px(v: ViewNode, x: Float) -> ViewNode
 ```
 
 Space inside on the left and right.
@@ -284,7 +284,7 @@ Space inside on the left and right.
 ### `py`
 
 ```almide
-pub fn py(v: View, y: Float) -> View
+pub fn py(v: ViewNode, y: Float) -> ViewNode
 ```
 
 Space inside at the top and bottom.
@@ -292,7 +292,7 @@ Space inside at the top and bottom.
 ### `pad`
 
 ```almide
-pub fn pad(v: View, top: Float, right: Float, bottom: Float, left: Float) -> View
+pub fn pad(v: ViewNode, top: Float, right: Float, bottom: Float, left: Float) -> ViewNode
 ```
 
 Space inside, per side.
@@ -300,7 +300,7 @@ Space inside, per side.
 ### `margin`
 
 ```almide
-pub fn margin(v: View, all: Float) -> View
+pub fn margin(v: ViewNode, all: Float) -> ViewNode
 ```
 
 Space outside the view on all four sides.
@@ -308,7 +308,7 @@ Space outside the view on all four sides.
 ### `mx`
 
 ```almide
-pub fn mx(v: View, x: Float) -> View
+pub fn mx(v: ViewNode, x: Float) -> ViewNode
 ```
 
 Space outside on the left and right.
@@ -316,7 +316,7 @@ Space outside on the left and right.
 ### `my`
 
 ```almide
-pub fn my(v: View, y: Float) -> View
+pub fn my(v: ViewNode, y: Float) -> ViewNode
 ```
 
 Space outside at the top and bottom.
@@ -324,7 +324,7 @@ Space outside at the top and bottom.
 ### `gap`
 
 ```almide
-pub fn gap(v: View, g: Float) -> View
+pub fn gap(v: ViewNode, g: Float) -> ViewNode
 ```
 
 Space between a row's or column's children.
@@ -334,7 +334,7 @@ Space between a row's or column's children.
 ### `grow`
 
 ```almide
-pub fn grow(v: View, g: Float) -> View
+pub fn grow(v: ViewNode, g: Float) -> ViewNode
 ```
 
 How much of the free space along the parent's axis this view takes
@@ -343,7 +343,7 @@ How much of the free space along the parent's axis this view takes
 ### `shrink`
 
 ```almide
-pub fn shrink(v: View, s: Float) -> View
+pub fn shrink(v: ViewNode, s: Float) -> ViewNode
 ```
 
 How much this view gives up when its siblings do not fit (0 = never
@@ -366,7 +366,7 @@ type Align = | Top | Bottom | Middle | Stretch
 ### `justify`
 
 ```almide
-pub fn justify(v: View, j: Justify) -> View
+pub fn justify(v: ViewNode, j: Justify) -> ViewNode
 ```
 
 Where a row's or column's children sit along its axis.
@@ -374,7 +374,7 @@ Where a row's or column's children sit along its axis.
 ### `align`
 
 ```almide
-pub fn align(v: View, a: Align) -> View
+pub fn align(v: ViewNode, a: Align) -> ViewNode
 ```
 
 Where a row's or column's children sit across its axis (Stretch fills it).
@@ -382,7 +382,7 @@ Where a row's or column's children sit across its axis (Stretch fills it).
 ### `align_self`
 
 ```almide
-pub fn align_self(v: View, a: Align) -> View
+pub fn align_self(v: ViewNode, a: Align) -> ViewNode
 ```
 
 This view's own alignment across its parent's axis.
@@ -390,7 +390,7 @@ This view's own alignment across its parent's axis.
 ### `center`
 
 ```almide
-pub fn center(v: View) -> View
+pub fn center(v: ViewNode) -> ViewNode
 ```
 
 Children centred both ways.
@@ -400,7 +400,7 @@ Children centred both ways.
 ### `absolute`
 
 ```almide
-pub fn absolute(v: View) -> View
+pub fn absolute(v: ViewNode) -> ViewNode
 ```
 
 Out of the flow: placed in the parent by top / bottom / left / right
@@ -409,7 +409,7 @@ Out of the flow: placed in the parent by top / bottom / left / right
 ### `overlay`
 
 ```almide
-pub fn overlay(v: View) -> View
+pub fn overlay(v: ViewNode) -> ViewNode
 ```
 
 Over everything: placed like `absolute` (in its parent, by top / left…),
@@ -419,7 +419,7 @@ clipped by its ancestors. For popups: a dropdown's list, a menu.
 ### `top`
 
 ```almide
-pub fn top(v: View, t: Float) -> View
+pub fn top(v: ViewNode, t: Float) -> ViewNode
 ```
 
 With absolute: distance from the parent's top edge.
@@ -427,7 +427,7 @@ With absolute: distance from the parent's top edge.
 ### `bottom`
 
 ```almide
-pub fn bottom(v: View, b: Float) -> View
+pub fn bottom(v: ViewNode, b: Float) -> ViewNode
 ```
 
 With absolute: distance from the parent's bottom edge.
@@ -435,7 +435,7 @@ With absolute: distance from the parent's bottom edge.
 ### `left`
 
 ```almide
-pub fn left(v: View, l: Float) -> View
+pub fn left(v: ViewNode, l: Float) -> ViewNode
 ```
 
 With absolute: distance from the parent's left edge.
@@ -443,7 +443,7 @@ With absolute: distance from the parent's left edge.
 ### `right`
 
 ```almide
-pub fn right(v: View, r: Float) -> View
+pub fn right(v: ViewNode, r: Float) -> ViewNode
 ```
 
 With absolute: distance from the parent's right edge.
@@ -451,7 +451,7 @@ With absolute: distance from the parent's right edge.
 ### `clip`
 
 ```almide
-pub fn clip(v: View) -> View
+pub fn clip(v: ViewNode) -> ViewNode
 ```
 
 Children do not draw outside this view's rect.
@@ -459,7 +459,7 @@ Children do not draw outside this view's rect.
 ### `wrapped`
 
 ```almide
-pub fn wrapped(v: View) -> View
+pub fn wrapped(v: ViewNode) -> ViewNode
 ```
 
 Text that wraps onto as many lines as its width needs (breaking where
@@ -470,7 +470,7 @@ Unicode's line breaking rules allow; a "\n" starts a new line).
 ### `bg`
 
 ```almide
-pub fn bg(v: View, c: Color) -> View
+pub fn bg(v: ViewNode, c: Color) -> ViewNode
 ```
 
 The background colour.
@@ -478,7 +478,7 @@ The background colour.
 ### `color`
 
 ```almide
-pub fn color(v: View, c: Color) -> View
+pub fn color(v: ViewNode, c: Color) -> ViewNode
 ```
 
 The text colour.
@@ -486,7 +486,7 @@ The text colour.
 ### `rounded`
 
 ```almide
-pub fn rounded(v: View, r: Float) -> View
+pub fn rounded(v: ViewNode, r: Float) -> ViewNode
 ```
 
 Corner radius in logical px.
@@ -494,7 +494,7 @@ Corner radius in logical px.
 ### `opacity`
 
 ```almide
-pub fn opacity(v: View, o: Float) -> View
+pub fn opacity(v: ViewNode, o: Float) -> ViewNode
 ```
 
 0 (invisible) to 1, for the view and its children.
@@ -502,7 +502,7 @@ pub fn opacity(v: View, o: Float) -> View
 ### `border`
 
 ```almide
-pub fn border(v: View, width: Float, c: Color) -> View
+pub fn border(v: ViewNode, width: Float, c: Color) -> ViewNode
 ```
 
 A border `width` logical px wide, inside the view's rect.
@@ -510,7 +510,7 @@ A border `width` logical px wide, inside the view's rect.
 ### `shadow`
 
 ```almide
-pub fn shadow(v: View, blur: Float, dy: Float, c: Color) -> View
+pub fn shadow(v: ViewNode, blur: Float, dy: Float, c: Color) -> ViewNode
 ```
 
 A drop shadow: blur radius, vertical offset and colour.
@@ -520,7 +520,7 @@ A drop shadow: blur radius, vertical offset and colour.
 ### `font`
 
 ```almide
-pub fn font(v: View, size: Float) -> View
+pub fn font(v: ViewNode, size: Float) -> ViewNode
 ```
 
 Text size in logical px.
@@ -528,7 +528,7 @@ Text size in logical px.
 ### `mono`
 
 ```almide
-pub fn mono(v: View) -> View
+pub fn mono(v: ViewNode) -> ViewNode
 ```
 
 The monospace font.
@@ -536,7 +536,7 @@ The monospace font.
 ### `bold`
 
 ```almide
-pub fn bold(v: View) -> View
+pub fn bold(v: ViewNode) -> ViewNode
 ```
 
 The semibold font.
@@ -546,7 +546,7 @@ The semibold font.
 ### `on_click`
 
 ```almide
-pub fn on_click(v: View, f: effect () -> Unit) -> View
+pub fn on_click(v: ViewNode, f: effect () -> Unit) -> ViewNode
 ```
 
 Run `f` on a click or tap (press and release on the view); the pointer
@@ -555,7 +555,7 @@ becomes a hand over it. Give it a role and label for screen readers.
 ### `on_pointer`
 
 ```almide
-pub fn on_pointer(v: View, f: effect (Pointer) -> Bool) -> View
+pub fn on_pointer(v: ViewNode, f: effect (Pointer) -> Bool) -> ViewNode
 ```
 
 Every pointer event over the view (and, once pressed, until release):
@@ -564,7 +564,7 @@ return true to take it (drags, sliders). Positions are relative to the view.
 ### `on_wheel`
 
 ```almide
-pub fn on_wheel(v: View, f: (Float, Float, Float, Float) -> Bool) -> View
+pub fn on_wheel(v: ViewNode, f: (Float, Float, Float, Float) -> Bool) -> ViewNode
 ```
 
 Scroll wheel / trackpad deltas over the view: f(x, y, dx, dy); true = taken.
@@ -572,7 +572,7 @@ Scroll wheel / trackpad deltas over the view: f(x, y, dx, dy); true = taken.
 ### `on_context`
 
 ```almide
-pub fn on_context(v: View, f: (Float, Float) -> Unit) -> View
+pub fn on_context(v: ViewNode, f: (Float, Float) -> Unit) -> ViewNode
 ```
 
 A right-click on the view, or a long press on a touch screen (0.5 s
@@ -582,7 +582,7 @@ does nothing else.
 ### `scroll_y`
 
 ```almide
-pub fn scroll_y(v: View, key: String) -> View
+pub fn scroll_y(v: ViewNode, key: String) -> ViewNode
 ```
 
 Make a view scroll its content vertically when it is taller than the view
@@ -591,7 +591,7 @@ Make a view scroll its content vertically when it is taller than the view
 ### `focusable`
 
 ```almide
-pub fn focusable(v: View, k: String) -> View
+pub fn focusable(v: ViewNode, k: String) -> ViewNode
 ```
 
 Can hold keyboard focus, under key `k` (Tab moves between such views;
@@ -600,7 +600,7 @@ on_key receives keys while focused).
 ### `text_input`
 
 ```almide
-pub fn text_input(v: View, k: String) -> View
+pub fn text_input(v: ViewNode, k: String) -> ViewNode
 ```
 
 Focusable and takes text: the host shows the IME and, on phones, the
@@ -609,7 +609,7 @@ soft keyboard (on_text receives the text).
 ### `keeps_focus`
 
 ```almide
-pub fn keeps_focus(v: View) -> View
+pub fn keeps_focus(v: ViewNode) -> ViewNode
 ```
 
 Taps inside leave focus where it is (a key bar above the soft keyboard).
@@ -617,7 +617,7 @@ Taps inside leave focus where it is (a key bar above the soft keyboard).
 ### `on_key`
 
 ```almide
-pub fn on_key(v: View, f: effect (Int, Int, Int) -> Bool) -> View
+pub fn on_key(v: ViewNode, f: effect (Int, Int, Int) -> Bool) -> ViewNode
 ```
 
 Keys while this view has focus: f(phase, code, mods), true = handled
@@ -626,7 +626,7 @@ Keys while this view has focus: f(phase, code, mods), true = handled
 ### `on_text`
 
 ```almide
-pub fn on_text(v: View, f: effect (Int, String, Int) -> Bool) -> View
+pub fn on_text(v: ViewNode, f: effect (Int, String, Int) -> Bool) -> ViewNode
 ```
 
 Text while this view has focus: f(kind, text, preedit cursor), true =
@@ -635,7 +635,7 @@ handled (kind 0 commit, 1 IME preedit, 2 preedit end, 3 paste).
 ### `on_focus`
 
 ```almide
-pub fn on_focus(v: View, f: (Bool) -> Unit) -> View
+pub fn on_focus(v: ViewNode, f: (Bool) -> Unit) -> ViewNode
 ```
 
 Called with true when the view gains focus, false when it loses it.
@@ -643,7 +643,7 @@ Called with true when the view gains focus, false when it loses it.
 ### `cursor`
 
 ```almide
-pub fn cursor(v: View, kind: Int) -> View
+pub fn cursor(v: ViewNode, kind: Int) -> ViewNode
 ```
 
 The mouse cursor over the view: 0 arrow, 1 text, 2 hand, 3 grab,
@@ -652,7 +652,7 @@ The mouse cursor over the view: 0 arrow, 1 text, 2 hand, 3 grab,
 ### `key`
 
 ```almide
-pub fn key(v: View, k: String) -> View
+pub fn key(v: ViewNode, k: String) -> ViewNode
 ```
 
 Name the view: focus, scroll offsets, rect_of and hover go by keys.
@@ -662,7 +662,7 @@ Name the view: focus, scroll offsets, rect_of and hover go by keys.
 ### `label`
 
 ```almide
-pub fn label(v: View, l: String) -> View
+pub fn label(v: ViewNode, l: String) -> ViewNode
 ```
 
 What a screen reader says for the view (and what tests click by).
@@ -670,7 +670,7 @@ What a screen reader says for the view (and what tests click by).
 ### `role`
 
 ```almide
-pub fn role(v: View, r: Int) -> View
+pub fn role(v: ViewNode, r: Int) -> ViewNode
 ```
 
 What a screen reader calls the view: 3 button, 4 text, 5 text field,
@@ -681,7 +681,7 @@ What a screen reader calls the view: 3 button, 4 text, 5 text field,
 ### `a11y_hidden`
 
 ```almide
-pub fn a11y_hidden(v: View) -> View
+pub fn a11y_hidden(v: ViewNode) -> ViewNode
 ```
 
 Leave the view out of the accessibility tree (a parent speaks for it, as
@@ -690,7 +690,7 @@ the words of a wrapped paragraph).
 ### `value`
 
 ```almide
-pub fn value(v: View, f: () -> String) -> View
+pub fn value(v: ViewNode, f: () -> String) -> ViewNode
 ```
 
 The value a screen reader reads (a field's text, a slider's number);
@@ -699,7 +699,7 @@ called once per committed frame, so keep it cheap.
 ### `checked`
 
 ```almide
-pub fn checked(v: View, on: Bool) -> View
+pub fn checked(v: ViewNode, on: Bool) -> ViewNode
 ```
 
 Announced as checked (a checkbox, switch or radio button: give it that role).
@@ -707,7 +707,7 @@ Announced as checked (a checkbox, switch or radio button: give it that role).
 ### `selected`
 
 ```almide
-pub fn selected(v: View, on: Bool) -> View
+pub fn selected(v: ViewNode, on: Bool) -> ViewNode
 ```
 
 Announced as the selected one (a tab, a list item, a segment).
@@ -715,7 +715,7 @@ Announced as the selected one (a tab, a list item, a segment).
 ### `disabled`
 
 ```almide
-pub fn disabled(v: View, on: Bool) -> View
+pub fn disabled(v: ViewNode, on: Bool) -> ViewNode
 ```
 
 Announced as unavailable. It only marks the view: leave out its handlers
@@ -724,7 +724,7 @@ too (the almide_ui.widgets controls do).
 ### `expanded`
 
 ```almide
-pub fn expanded(v: View, open: Bool) -> View
+pub fn expanded(v: ViewNode, open: Bool) -> ViewNode
 ```
 
 Announced as opening a popup, and whether it is open (a dropdown, a menu button).

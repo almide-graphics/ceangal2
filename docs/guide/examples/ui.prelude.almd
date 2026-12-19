@@ -26,9 +26,9 @@ fn save() -> Unit = ()
 fn cancel() -> Unit = ()
 fn add() -> Unit = { added = added + 1 }
 fn remove(id: Int) -> Unit = ()
-fn phone_layout() -> v.View = v.empty()
-fn wide_layout() -> v.View = v.empty()
-var rows: List[v.View] = []
+fn phone_layout() -> v.ViewNode = v.empty()
+fn wide_layout() -> v.ViewNode = v.empty()
+var rows: List[v.ViewNode] = []
 var id = 1
 var title = "Milk"
-fn view() -> v.View = v.empty()
+fn view() -> v.ViewNode = v.empty()

@@ -7,30 +7,21 @@ import self.check
 
 let MAIN = "// A counter: the Almide UI starter app. Click the button to count.
 
-import almide_ui
-import almide_ui.view as v
-import almide_ui.widgets as w
+import almide_ui as ui
 
 var count = 0
 
 fn bump() -> Unit = { count = count + 1 }
 
-fn view() -> v.View = {
-  // light or dark, as the system is (and it follows when that changes)
-  let th = w.system()
-  almide_ui.set_background(th.bg)
-  v.col([
-    w.title(th, \"__NAME__\"),
-    v.text(int.to_string(count)) |> v.font(64.0) |> v.bold() |> v.color(th.text),
-    w.button(th, \"Count\", () => bump()),
-  ]) |> v.gap(20.0) |> v.align(v.Middle) |> v.justify(v.Center) |> v.fill()
-}
+fn view() -> ui.View =
+  ui.column([
+    ui.title(\"__NAME__\"),
+    ui.display(int.to_string(count)),
+    ui.button(\"Count\", on_click: bump),
+  ], gap: ui.Xl, align: ui.Center, justify: ui.Middle) |> ui.fill()
 
-@export(wasm, \"almide_ui_event\")
-effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  almide_ui.dispatch(kind, a, b, x, y, z, w)!
-
-effect fn main() -> Unit = almide_ui.run(almide_ui.app(view))
+// Light or dark, as the system is (and it follows when that changes).
+effect fn main() -> Unit = ui.run(view)
 "
 
 let MANIFEST = "[app]

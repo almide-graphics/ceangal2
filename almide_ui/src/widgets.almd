@@ -18,7 +18,7 @@
 // callback, as with everything else in a view.
 
 import snaidhm
-import self as ui
+import self.runtime as ui
 import self.view as v
 import self.editor as ed
 
@@ -87,23 +87,23 @@ fn live(th: Theme, base: snaidhm.Color, key: String) -> snaidhm.Color =
   else base
 
 // The focus ring: a border in the focus colour while the control has focus.
-fn ring(view: v.View, th: Theme, key: String, idle: snaidhm.Color) -> v.View =
+fn ring(view: v.ViewNode, th: Theme, key: String, idle: snaidhm.Color) -> v.ViewNode =
   view |> v.border(2.0, if ui.is_focused(key) then th.focus else idle)
 
 // Enter or Space while focused runs `f`.
-fn activates(view: v.View, f: effect () -> Unit) -> v.View =
+fn activates(view: v.ViewNode, f: effect () -> Unit) -> v.ViewNode =
   view |> v.on_key((phase, code, mods) => if phase != 1 and (code == 1 or code == 60) then { f()!; true } else false)
 
 // ── Text ──
 
 // A screen's title: large, bold, announced as a heading.
-pub fn title(th: Theme, s: String) -> v.View = v.text(s) |> v.font(26.0) |> v.bold() |> v.color(th.text) |> v.role(10)
+pub fn title(th: Theme, s: String) -> v.ViewNode = v.text(s) |> v.font(26.0) |> v.bold() |> v.color(th.text) |> v.role(10)
 // `control` (which needs a key, as every control has) with a tooltip:
 // `text` in a bubble under it while the pointer rests on it, the keyboard
 // has focused it, or a finger holds it (a long press, which doesn't press
 // the control). Screen readers get the text as a tooltip (role 28) while
 // it shows.
-pub fn tooltip(th: Theme, text: String, control0: v.View) -> v.View = {
+pub fn tooltip(th: Theme, text: String, control0: v.ViewNode) -> v.ViewNode = {
   let key = control0.key
   // a long press shows it on touch screens; a right-click does nothing
   let control = if control0.context then control0
@@ -119,19 +119,19 @@ pub fn tooltip(th: Theme, text: String, control0: v.View) -> v.View = {
 
 // An error or warning in a banner: screen readers announce it as soon as it
 // appears or changes (role 27, an assertive live region).
-pub fn alert(th: Theme, text: String) -> v.View =
+pub fn alert(th: Theme, text: String) -> v.ViewNode =
   v.row([v.text(text) |> v.font(th.font_size) |> v.color(th.text) |> v.wrapped() |> v.a11y_hidden()])
     |> v.pad(10.0, 12.0, 10.0, 12.0) |> v.bg(mix(th.surface, th.danger, 0.15)) |> v.border(1.0, th.danger)
     |> v.rounded(th.radius) |> v.role(27) |> v.label(text)
 
 // A section's heading.
-pub fn heading(th: Theme, s: String) -> v.View = v.text(s) |> v.font(18.0) |> v.bold() |> v.color(th.text) |> v.role(10)
+pub fn heading(th: Theme, s: String) -> v.ViewNode = v.text(s) |> v.font(18.0) |> v.bold() |> v.color(th.text) |> v.role(10)
 // Ordinary text at the theme's size.
-pub fn body(th: Theme, s: String) -> v.View = v.text(s) |> v.font(th.font_size) |> v.color(th.text) |> v.wrapped()
+pub fn body(th: Theme, s: String) -> v.ViewNode = v.text(s) |> v.font(th.font_size) |> v.color(th.text) |> v.wrapped()
 // Secondary text: hints, counts, timestamps.
-pub fn caption(th: Theme, s: String) -> v.View = v.text(s) |> v.font(13.0) |> v.color(th.dim)
+pub fn caption(th: Theme, s: String) -> v.ViewNode = v.text(s) |> v.font(13.0) |> v.color(th.dim)
 // Text that opens `url` in the browser.
-pub fn link(th: Theme, s: String, url: String) -> v.View = {
+pub fn link(th: Theme, s: String, url: String) -> v.ViewNode = {
   let key = "link:" + s
   v.text(s) |> v.font(th.font_size) |> v.color(if ui.is_hovered(key) then mix(th.accent, th.text, 0.3) else th.accent)
     |> v.focusable(key) |> v.on_click(() => ui.open_url(url)) |> activates(() => ui.open_url(url))
@@ -141,8 +141,12 @@ pub fn link(th: Theme, s: String, url: String) -> v.View = {
 // ── Buttons ──
 
 // 0 primary, 1 secondary, 2 danger, 3 plain (text only)
-fn button_of(th: Theme, title: String, kind: Int, enabled: Bool, on: effect () -> Unit) -> v.View = {
-  let key = "button:" + title
+fn button_of(th: Theme, title: String, kind: Int, enabled: Bool, on: effect () -> Unit) -> v.ViewNode =
+  button_with(th, title, kind, enabled, "button:" + title, title, on)
+
+// A button whose key and spoken label are given, for buttons whose text
+// repeats on one screen (a "×" on every row) or does not say what it does.
+pub fn button_with(th: Theme, title: String, kind: Int, enabled: Bool, key: String, label: String, on: effect () -> Unit) -> v.ViewNode = {
   let fill = if kind == 0 then th.accent else if kind == 2 then th.danger else if kind == 1 then th.surface else clear()
   let ink = if kind == 0 or kind == 2 then th.on_accent else if kind == 3 then th.accent else th.text
   // a plain button shows a tint of its text colour only under the pointer
@@ -152,7 +156,7 @@ fn button_of(th: Theme, title: String, kind: Int, enabled: Bool, on: effect () -
   let edge = if kind == 1 then th.border else shown
   let base = v.text(title) |> v.font(th.font_size) |> v.bold()
     |> v.px(18.0) |> v.py(9.0) |> v.rounded(th.radius) |> v.center()
-    |> v.role(3) |> v.label(title)
+    |> v.role(3) |> v.label(label)
   if not enabled then
     // dimmed against the window rather than see-through, so no edge shows twice
     base |> v.color(mix(ink, th.bg, 0.45)) |> v.bg(if kind == 3 then clear() else mix(fill, th.bg, 0.55))
@@ -162,20 +166,20 @@ fn button_of(th: Theme, title: String, kind: Int, enabled: Bool, on: effect () -
 }
 
 // The main action: filled with the accent colour.
-pub fn button(th: Theme, title: String, on: effect () -> Unit) -> v.View = button_of(th, title, 0, true, on)
+pub fn button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode = button_of(th, title, 0, true, on)
 // Another action: outlined.
-pub fn secondary_button(th: Theme, title: String, on: effect () -> Unit) -> v.View = button_of(th, title, 1, true, on)
+pub fn secondary_button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode = button_of(th, title, 1, true, on)
 // A destructive action.
-pub fn danger_button(th: Theme, title: String, on: effect () -> Unit) -> v.View = button_of(th, title, 2, true, on)
+pub fn danger_button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode = button_of(th, title, 2, true, on)
 // A light action: accent-coloured text.
-pub fn text_button(th: Theme, title: String, on: effect () -> Unit) -> v.View = button_of(th, title, 3, true, on)
+pub fn text_button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode = button_of(th, title, 3, true, on)
 // A primary button that can be turned off (shown dimmed, announced as unavailable).
-pub fn button_enabled(th: Theme, title: String, enabled: Bool, on: effect () -> Unit) -> v.View = button_of(th, title, 0, enabled, on)
+pub fn button_enabled(th: Theme, title: String, enabled: Bool, on: effect () -> Unit) -> v.ViewNode = button_of(th, title, 0, enabled, on)
 
 // ── Choices ──
 
 // A check mark in the box's rect (logical px).
-fn tick(c: snaidhm.Color) -> v.View =
+fn tick(c: snaidhm.Color) -> v.ViewNode =
   v.custom("tick", (x, y, w, h) => {
     let k = ui.pixel_scale()
     let t = 2.2 * k
@@ -207,7 +211,7 @@ fn bar(x0: Float, y0: Float, x1: Float, y1: Float, t: Float, c: snaidhm.Color) -
 let keep_bar = bar
 
 // A checkbox and its label; the whole row toggles it.
-pub fn checkbox(th: Theme, label: String, checked: Bool, on_change: effect (Bool) -> Unit) -> v.View = {
+pub fn checkbox(th: Theme, label: String, checked: Bool, on_change: effect (Bool) -> Unit) -> v.ViewNode = {
   let key = "checkbox:" + label
   let flip: effect () -> Unit = () => on_change(not checked)!
   let mark = v.box(if checked then tick(th.on_accent) else v.empty())
@@ -221,7 +225,7 @@ pub fn checkbox(th: Theme, label: String, checked: Bool, on_change: effect (Bool
 }
 
 // A switch: a setting that takes effect at once.
-pub fn switch(th: Theme, label: String, on: Bool, on_change: effect (Bool) -> Unit) -> v.View = {
+pub fn switch(th: Theme, label: String, on: Bool, on_change: effect (Bool) -> Unit) -> v.ViewNode = {
   let key = "switch:" + label
   let flip: effect () -> Unit = () => on_change(not on)!
   let knob = v.empty() |> v.size(20.0, 20.0) |> v.rounded(10.0) |> v.bg(if on then th.on_accent else mix(th.surface, th.text, 0.4))
@@ -236,8 +240,8 @@ pub fn switch(th: Theme, label: String, on: Bool, on_change: effect (Bool) -> Un
 }
 
 // One choice out of a few, as a column of radio buttons.
-pub fn radio_group(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.View = {
-  var rows: List[v.View] = []
+pub fn radio_group(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.ViewNode = {
+  var rows: List[v.ViewNode] = []
   for i in 0..<list.len(options) {
     let opt = options[i]
     let key = "radio:" + label + ":" + opt
@@ -261,8 +265,8 @@ pub fn radio_group(th: Theme, label: String, options: List[String], index: Int, 
 }
 
 // One choice out of two to five, as joined buttons (a tab bar, a view switcher).
-pub fn segmented(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.View = {
-  var segs: List[v.View] = []
+pub fn segmented(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.ViewNode = {
+  var segs: List[v.ViewNode] = []
   for i in 0..<list.len(options) {
     let opt = options[i]
     let key = "segment:" + label + ":" + opt
@@ -291,7 +295,7 @@ let TRIGGER_H = 40.0
 // The entries of a popup, floating under (or, near the bottom of the
 // window, over) its control: the highlighted one (keyboard) or the one under
 // the pointer filled, the chosen one ticked.
-fn popup(th: Theme, key: String, name: String, items: List[String], chosen: Int, list_role: Int, item_role: Int, on_pick: effect (Int) -> Unit) -> v.View = {
+fn popup(th: Theme, key: String, name: String, items: List[String], chosen: Int, list_role: Int, item_role: Int, on_pick: effect (Int) -> Unit) -> v.ViewNode = {
   // above the control when the list would run past the window's bottom
   let r = ui.rect_of(key)
   let tall = float.from(list.len(items)) * (th.font_size * ui.font_scale() * 1.3 + 16.0) + 10.0
@@ -302,8 +306,8 @@ fn popup(th: Theme, key: String, name: String, items: List[String], chosen: Int,
 }
 
 // A popup's entries in their floating card (placed by the caller).
-fn popup_list(th: Theme, key: String, name: String, items: List[String], chosen: Int, list_role: Int, item_role: Int, on_pick: effect (Int) -> Unit) -> v.View = {
-  var rows: List[v.View] = []
+fn popup_list(th: Theme, key: String, name: String, items: List[String], chosen: Int, list_role: Int, item_role: Int, on_pick: effect (Int) -> Unit) -> v.ViewNode = {
+  var rows: List[v.ViewNode] = []
   for i in 0..<list.len(items) {
     let ik = key + ":" + int.to_string(i)
     let lit = ui.popup_highlight() == i or ui.is_hovered(ik)
@@ -337,7 +341,7 @@ effect fn popup_keys(key: String, n: Int, code: Int, on_pick: effect (Int) -> Un
 }
 
 // The control's face: its text and a ▼, as a field-like button.
-fn trigger_face(th: Theme, key: String, text: String) -> v.View =
+fn trigger_face(th: Theme, key: String, text: String) -> v.ViewNode =
   v.row([
     v.text(text) |> v.font(th.font_size) |> v.color(th.text) |> v.grow(1.0) |> v.a11y_hidden(),
     v.text("▼") |> v.font(9.0) |> v.color(th.dim) |> v.a11y_hidden(),
@@ -347,7 +351,7 @@ fn trigger_face(th: Theme, key: String, text: String) -> v.View =
 // One choice out of a list, shown as the current one; the list opens under
 // it. Keyboard: Enter, Space or Alt+Down opens it, Up / Down then move and
 // Enter picks; while it is closed, Up / Down change the choice directly.
-pub fn dropdown(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.View = {
+pub fn dropdown(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.ViewNode = {
   let key = "dropdown:" + label
   let n = list.len(options)
   let open = ui.popup_open(key)
@@ -373,7 +377,7 @@ pub fn dropdown(th: Theme, label: String, options: List[String], index: Int, on_
 
 // A button that opens a menu of actions under it: each entry a title and
 // what it does. Keyboard as for a dropdown.
-pub fn menu_button(th: Theme, title: String, items: List[(String, effect () -> Unit)]) -> v.View = {
+pub fn menu_button(th: Theme, title: String, items: List[(String, effect () -> Unit)]) -> v.ViewNode = {
   let key = "menu:" + title
   let n = list.len(items)
   let open = ui.popup_open(key)
@@ -397,7 +401,7 @@ pub fn menu_button(th: Theme, title: String, items: List[(String, effect () -> U
 // screen) opens `items` at the pointer, each a title and what it does. An
 // entry is picked by a click or with the keys of a menu; a press outside
 // or Escape closes it. `key` names the menu (unique on the page).
-pub fn context_menu(th: Theme, key: String, items: List[(String, effect () -> Unit)], view: v.View) -> v.View = {
+pub fn context_menu(th: Theme, key: String, items: List[(String, effect () -> Unit)], view: v.ViewNode) -> v.ViewNode = {
   let mkey = "context:" + key
   let area = v.box(view) |> v.key(mkey + ":area") |> v.on_context((x, y) => {
     // the menu takes the keyboard while it is open
@@ -441,7 +445,7 @@ let keep_num = num
 // A value from `lo` to `hi` (in steps of `step`; 0 = any). Drag or tap the
 // track; with focus, Left / Right (and a screen reader's adjust gesture)
 // move it a step (a twentieth of the range when step is 0).
-pub fn slider(th: Theme, label: String, value: Float, lo: Float, hi: Float, step: Float, on_change: effect (Float) -> Unit) -> v.View = {
+pub fn slider(th: Theme, label: String, value: Float, lo: Float, hi: Float, step: Float, on_change: effect (Float) -> Unit) -> v.ViewNode = {
   let key = "slider:" + label
   let span = if hi > lo then hi - lo else 1.0
   let f = clamp((value - lo) / span, 0.0, 1.0)
@@ -483,7 +487,7 @@ pub fn slider(th: Theme, label: String, value: Float, lo: Float, hi: Float, step
 }
 
 // How far a task has got: `fraction` from 0 to 1.
-pub fn progress(th: Theme, label: String, fraction: Float) -> v.View = {
+pub fn progress(th: Theme, label: String, fraction: Float) -> v.ViewNode = {
   let f = clamp(fraction, 0.0, 1.0)
   v.box(v.empty() |> v.h_pct(100.0) |> v.w_pct(f * 100.0) |> v.rounded(4.0) |> v.bg(th.accent))
     |> v.h(8.0) |> v.rounded(4.0) |> v.bg(th.raised) |> v.clip()
@@ -495,8 +499,19 @@ pub fn progress(th: Theme, label: String, fraction: Float) -> v.View = {
 // A one-line text field: `get` / `set` hold its ed.Editor (make one with
 // ed.text_field(text, placeholder)). `label` is what a screen reader says.
 // (The editor paints its whole rect, so the border is on a box around it.)
-pub fn text_field(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit) -> v.View =
-  v.box(ed.field(key, get, set, { ...th.editor, bg: th.surface }) |> v.grow(1.0) |> v.label(label))
+pub fn text_field(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit) -> v.ViewNode =
+  text_field_with(th, key, label, get, set, () => ())
+
+// `view` running `f` on Enter; every other key still reaches the view's own
+// handler (an editor's arrows and Backspace).
+pub fn on_enter(view: v.ViewNode, f: effect () -> Unit) -> v.ViewNode = {
+  let own = view.on_key
+  v.on_key(view, (phase, code, mods) => if phase != 1 and code == 1 then { f()!; true } else own(phase, code, mods)!)
+}
+
+// A text field that runs `submit` on Enter.
+pub fn text_field_with(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit, submit: effect () -> Unit) -> v.ViewNode =
+  v.box(ed.field(key, get, set, { ...th.editor, bg: th.surface }) |> on_enter(submit) |> v.grow(1.0) |> v.label(label))
     |> v.h(fit(th, 42.0)) |> v.padding(2.0) |> v.rounded(th.radius) |> v.clip() |> v.bg(th.surface)
     |> v.border(2.0, if ui.is_focused(key) then th.focus else th.border)
 
@@ -546,7 +561,7 @@ let keep_set_text = ed.set_text
 // box shows the options containing the text. Down / Up move through them,
 // Enter or a click puts one in the field, Escape closes the list until the
 // text changes.
-pub fn autocomplete(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit, options: List[String]) -> v.View = {
+pub fn autocomplete(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit, options: List[String]) -> v.ViewNode = {
   let q = ed.to_string(get())
   let found = suggestions(q, options)
   let exact = list.len(found) == 1 and found[0] == q
@@ -584,12 +599,12 @@ pub fn autocomplete(th: Theme, key: String, label: String, get: () -> ed.Editor,
 // ── Containers ──
 
 // A group of related content on a raised surface.
-pub fn card(th: Theme, children: List[v.View]) -> v.View =
+pub fn card(th: Theme, children: List[v.ViewNode]) -> v.ViewNode =
   v.col(children) |> v.gap(10.0) |> v.padding(16.0) |> v.rounded(th.radius + 4.0)
     |> v.bg(th.surface) |> v.border(1.0, th.border)
 
 // A thin line between rows.
-pub fn divider(th: Theme) -> v.View = v.empty() |> v.h(1.0) |> v.bg(th.border) |> v.a11y_hidden()
+pub fn divider(th: Theme) -> v.ViewNode = v.empty() |> v.h(1.0) |> v.bg(th.border) |> v.a11y_hidden()
 
 // A list of `count` rows, each `row_h` px tall (more when the system's
 // font scale makes a line taller), that scrolls (as
@@ -599,14 +614,14 @@ pub fn divider(th: Theme) -> v.View = v.empty() |> v.h(1.0) |> v.bg(th.border) |
 // Each row takes keyboard focus (as `key#i`, unless the row is focusable
 // itself); the arrows, Home / End and Page Up / Down move it through the
 // whole list, scrolling as they go, and Enter or Space clicks the row.
-pub fn virtual_list(th: Theme, key: String, count: Int, row_h0: Float, row: (Int) -> v.View) -> v.View = {
+pub fn virtual_list(th: Theme, key: String, count: Int, row_h0: Float, row: (Int) -> v.ViewNode) -> v.ViewNode = {
   let row_h = fit(th, row_h0)
   let off = ui.scroll_offset(key)
   let seen = ui.rect_of(key).h
   let height = if seen > 0.0 then seen else 800.0
   let first = int.max(0, int.from_saturating(float.floor(off / row_h)) - 4)
   let last = int.min(count, int.from_saturating(float.ceil((off + height) / row_h)) + 4)
-  var rows: List[v.View] = [v.empty() |> v.h(float.from(first) * row_h) |> v.a11y_hidden()]
+  var rows: List[v.ViewNode] = [v.empty() |> v.h(float.from(first) * row_h) |> v.a11y_hidden()]
   let page = int.max(1, int.from_saturating(height / row_h) - 1)
   for i in first..<int.max(first, last) { list.push(rows, vrow(th, key, i, count, row_h, page, row(i) |> v.h(row_h))) }
   list.push(rows, v.empty() |> v.h(float.from(count - int.max(first, last)) * row_h) |> v.a11y_hidden())
@@ -614,7 +629,7 @@ pub fn virtual_list(th: Theme, key: String, count: Int, row_h0: Float, row: (Int
 }
 
 // A virtual_list row that takes focus and moves it with the keys.
-fn vrow(th: Theme, key: String, i: Int, count: Int, row_h: Float, page: Int, view: v.View) -> v.View =
+fn vrow(th: Theme, key: String, i: Int, count: Int, row_h: Float, page: Int, view: v.ViewNode) -> v.ViewNode =
   if view.focusable then view
   else {
     let k = key + "#" + int.to_string(i)
@@ -652,7 +667,7 @@ let keep_vkey = vkey
 let keep_scroll_to = ui.scroll_to
 
 // A row of a list: a title, an optional subtitle ("" = none), tapped as a whole.
-pub fn list_item(th: Theme, title: String, subtitle: String, on: effect () -> Unit) -> v.View = {
+pub fn list_item(th: Theme, title: String, subtitle: String, on: effect () -> Unit) -> v.ViewNode = {
   let key = "item:" + title
   let texts = if subtitle == "" then [v.text(title) |> v.font(th.font_size) |> v.color(th.text) |> v.a11y_hidden()]
     else [v.text(title) |> v.font(th.font_size) |> v.color(th.text) |> v.a11y_hidden(),
@@ -667,13 +682,13 @@ pub fn list_item(th: Theme, title: String, subtitle: String, on: effect () -> Un
 // and a card with a title, content and a row of actions. Show it by
 // returning `dialog(...)` from view() while it is open, `base` otherwise:
 //
-//   fn view() -> v.View = if confirming then w.dialog(th, page(), "Delete?", [w.body(th, "…")],
+//   fn view() -> v.ViewNode = if confirming then w.dialog(th, page(), "Delete?", [w.body(th, "…")],
 //     [w.secondary_button(th, "Cancel", () => close()), w.danger_button(th, "Delete", () => delete())], () => close())
 //     else page()
 //
 // Escape is the app's to handle (almide_ui.on_key), as it may mean more than
 // closing the dialog.
-pub fn dialog(th: Theme, base: v.View, title: String, content: List[v.View], actions: List[v.View], on_dismiss: effect () -> Unit) -> v.View = {
+pub fn dialog(th: Theme, base: v.ViewNode, title: String, content: List[v.ViewNode], actions: List[v.ViewNode], on_dismiss: effect () -> Unit) -> v.ViewNode = {
   let card_view = v.col([heading(th, title)] + content + [v.row(actions) |> v.gap(10.0) |> v.justify(v.End)])
     |> v.gap(14.0) |> v.padding(22.0) |> v.rounded(th.radius + 6.0) |> v.bg(th.surface)
     |> v.border(1.0, th.border) |> v.shadow(30.0, 10.0, snaidhm.rgba(0.0, 0.0, 0.0, 0.35))

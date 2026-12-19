@@ -12,7 +12,7 @@
 
 import snaidhm
 import math
-import self as ui
+import self.runtime as ui
 import self.view as v
 import self.text as tx
 import self.syntax as syn
@@ -1050,14 +1050,14 @@ let keep_focused = ui.is_focused
 let keep_visible_text = visible_text
 
 // A code editor (multi-line) view. `get` / `set` read and write the state.
-pub fn view(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.View = with_role(key, get, set, th, 14)
+pub fn view(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.ViewNode = with_role(key, get, set, th, 14)
 
 // A single-line text field view (announced as a text field).
-pub fn field(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.View = with_role(key, get, set, th, 5)
+pub fn field(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.ViewNode = with_role(key, get, set, th, 5)
 
 // `role` is passed in rather than read from the state: get() copies the
 // whole buffer on the native leg, and the view is rebuilt every frame.
-fn with_role(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme, role: Int) -> v.View =
+fn with_role(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme, role: Int) -> v.ViewNode =
   v.custom(key, (x, y, w, h) => {
     let e = get()
     if e.view_w != w or e.view_h != h then set(ensure_visible(with_rows({ ...e, view_w: w, view_h: h }))) else ()

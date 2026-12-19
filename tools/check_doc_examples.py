@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "docs/guide"
 ALMIDE = ROOT / "tools/almide"
 
-IMPORTS = """import almide_ui
+IMPORTS = """import almide_ui.runtime as almide_ui
 import almide_ui.view as v
 import almide_ui.widgets as w
 import almide_ui.editor as ed
@@ -67,7 +67,7 @@ def module_for(block: str, prelude: str) -> str:
     body = "\n".join(lines).strip()
     first = body.split("\n", 1)[0]
     if re.match(r"^(v|ed|w|almide_ui|snaidhm)\.", first):
-        body = "fn __example() -> v.View =\n" + "\n".join("  " + l for l in body.splitlines())
+        body = "fn __example() -> v.ViewNode =\n" + "\n".join("  " + l for l in body.splitlines())
     return IMPORTS + "".join(l + "\n" for l in extra) + "\n" + prelude + "\n" + body + "\n"
 
 

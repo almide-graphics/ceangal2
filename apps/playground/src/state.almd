@@ -3,7 +3,7 @@
 // actions; results from the compiler service arrive in `on_result`.
 
 import ffi
-import almide_ui
+import almide_ui.runtime as almide_ui
 import snaidhm
 import almide_ui.editor as ed
 import almide_ui.host.sys as sys

@@ -1,13 +1,13 @@
 // M0 demo: cards, borders, shadows, clipping and a click toggling state.
 // The same source runs in the browser (hosts/web) and natively (almide_ui/native).
 
-import almide_ui
+import almide_ui.runtime as almide_ui
 import almide_ui.view as v
 import snaidhm
 
 var selected = 1
 
-fn card(i: Int) -> v.View = {
+fn card(i: Int) -> v.ViewNode = {
   let on = i == selected
   let titles = ["Layout", "テキスト", "Input"]
   let notes = ["Flexbox, Yoga-tested", "日本語も同じ経路で描画", "Pointer, keys, IME"]
@@ -23,7 +23,7 @@ fn card(i: Int) -> v.View = {
     |> v.on_click(() => { selected = i; () })
 }
 
-fn view() -> v.View =
+fn view() -> v.ViewNode =
   v.col([
     v.row([
       v.empty() |> v.size(36.0, 36.0) |> v.rounded(18.0) |> v.bg(snaidhm.hex(0x0F172A)),

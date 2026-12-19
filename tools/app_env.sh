@@ -28,6 +28,20 @@ app_icons() {
   python3 "$ALMIDE_UI_SDK/tools/app_icons.py"
 }
 
+# The export the web host calls into (docs/abi.md §2), added to a copy of the
+# app's entry (ADR 0024), so apps do not write it. It goes through the app's
+# own `import almide_ui [as x]`: imports must come first, so none can be
+# added at the end. An entry that already has it (an app still on the
+# runtime module) is left alone.
+app_add_export() {
+  local entry="$1" as
+  grep -q 'almide_ui_event' "$entry" && return 0
+  grep -qE '^import almide_ui([[:space:]]|$)' "$entry" || return 0
+  as="$(sed -nE 's/^import almide_ui as ([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*$/\1/p' "$entry" | head -1)"
+  [ -n "$as" ] || as=almide_ui
+  printf '\n@export(wasm, "almide_ui_event")\neffect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =\n  %s.dispatch(kind, a, b, x, y, z, w)!\n' "$as" >> "$entry"
+}
+
 # A build directory for the app ($1 names it: a target / OS tag): links to
 # its sources and native modules and an almide.toml whose dependency paths
 # are absolute — almide copies [native-deps] specs verbatim into a Cargo
@@ -44,6 +58,7 @@ app_build_dir() {
   # these [native-deps]) would govern the build.
   mkdir -p "$(dirname "$build/$entry_dir")"
   cp -R "$APP_DIR/$entry_dir" "$build/$entry_dir"
+  app_add_export "$build/$APP_ENTRY"
   # An app with its own native modules grants them too ("." is this package).
   local own=""
   [ -n "$APP_NATIVE_DIR" ] && { ln -s "$APP_NATIVE_DIR" "$build/native"; own=', "."'; }

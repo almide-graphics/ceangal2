@@ -1,27 +1,23 @@
-import almide_ui
-import almide_ui.view as v
-import almide_ui.editor
-import snaidhm
+import almide_ui as ui
+
+// Todo — the Almide UI demo app. Type a task and press Enter; tick a task to
+// finish it, × to remove it. Runs as an app and inside the playground.
+
+type Todo = { id: Int, title: String, done: Bool }
 
 var todos: List[Todo] = [
   { id: 1, title: "Try the playground", done: true },
   { id: 2, title: "Write an Almide UI app", done: false },
 ]
-
-// Todo — the Almide UI demo app. Type a task and press Enter; click a task to
-// toggle it, × to remove it. Runs as an app and inside the playground.
-
-type Todo = { id: Int, title: String, done: Bool }
-
 var next_id = 3
-var field = editor.text_field("", "What needs doing?")
+var draft = ""
 
 fn add() -> Unit = {
-  let title = string.trim(editor.to_string(field))
+  let title = string.trim(draft)
   if title != "" then {
-    todos = todos + [{ id: next_id, title: title, done: false }]
+    todos = todos + [{ id: next_id, title, done: false }]
     next_id = next_id + 1
-    field = editor.set_text(field, "")
+    draft = ""
   } else ()
 }
 
@@ -37,55 +33,28 @@ fn clear_done() -> Unit = {
   todos = list.filter(todos, (t) => not t.done)
 }
 
-fn set_field(e: editor.Editor) -> Unit = { field = e }
+fn item(t: Todo) -> ui.View =
+  ui.row([
+    ui.checkbox(t.title, t.done, on_change: (_) => toggle(t.id)) |> ui.grow(),
+    ui.button("×", on_click: () => remove(t.id), variant: ui.Plain, label: "Remove ${t.title}"),
+  ], gap: ui.Md) |> ui.card()
 
-// Functions reached only from closures (almide/almide#3296).
-let keep_add = add
-let keep_toggle = toggle
-let keep_remove = remove
-let keep_clear_done = clear_done
-let keep_set_field = set_field
-
-let INK = snaidhm.hex(0xE6E8F0)
-let DIM = snaidhm.hex(0x8A90A8)
-let CARD = snaidhm.hex(0x242838)
-let ACCENT = snaidhm.hex(0x7AA2F7)
-
-fn item(t: Todo) -> v.View = {
-  let id = t.id
-  v.row([
-    v.empty() |> v.size(18.0, 18.0) |> v.rounded(9.0)
-      |> v.border(2.0, if t.done then ACCENT else DIM)
-      |> v.bg(if t.done then ACCENT else snaidhm.rgba(0.0, 0.0, 0.0, 0.0)),
-    v.text(t.title) |> v.font(15.0) |> v.color(if t.done then DIM else INK) |> v.grow(1.0) |> v.shrink(1.0),
-    v.text("×") |> v.font(18.0) |> v.color(DIM) |> v.px(6.0)
-      |> v.on_click(() => remove(id)) |> v.role(3) |> v.label("Remove " + t.title),
-  ]) |> v.gap(12.0) |> v.align(v.Middle) |> v.px(14.0) |> v.h(48.0) |> v.rounded(10.0) |> v.bg(CARD)
-    |> v.on_click(() => toggle(id)) |> v.role(12) |> v.label(t.title)
-}
-
-fn view() -> v.View = {
-  var rows: List[v.View] = [
-    v.text("Todo") |> v.font(28.0) |> v.bold() |> v.color(INK),
-    editor.field("new", () => field, (e) => set_field(e), editor.dark_theme())
-      |> v.h(40.0) |> v.rounded(8.0) |> v.bg(CARD) |> v.clip() |> v.label("New task")
-      |> v.on_key((phase, code, mods) => if phase != 1 and code == 1 then { add(); true } else false),
-  ]
-  for t in todos { list.push(rows, item(t)) }
+fn view() -> ui.View = {
   let left = list.len(list.filter(todos, (t) => not t.done))
-  list.push(rows, v.row([
-    v.text(int.to_string(left) + (if left == 1 then " task left" else " tasks left")) |> v.font(13.0) |> v.color(DIM),
-    v.spacer(),
-    v.text("Clear completed") |> v.font(13.0) |> v.color(ACCENT) |> v.on_click(() => clear_done()) |> v.role(3) |> v.label("Clear completed"),
-  ]) |> v.align(v.Middle) |> v.px(4.0))
-  v.col(rows) |> v.gap(10.0) |> v.padding(24.0) |> v.fill()
+  ui.column(
+    [
+      ui.title("Todo"),
+      ui.text_field(draft, on_change: (s) => { draft = s }, on_submit: add,
+                    placeholder: "What needs doing?", label: "New task", autofocus: true),
+    ]
+    + list.map(todos, item)
+    + [ui.row([
+        ui.caption("${int.to_string(left)} ${if left == 1 then "task" else "tasks"} left"),
+        ui.spacer(),
+        ui.button("Clear completed", on_click: clear_done, variant: ui.Plain),
+      ])],
+    gap: ui.Sm, padding: ui.Xl,
+  ) |> ui.fill()
 }
 
-@export(wasm, "almide_ui_event")
-effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  almide_ui.dispatch(kind, a, b, x, y, z, w)!
-
-effect fn main() -> Unit = {
-  almide_ui.focus("new")
-  almide_ui.run(almide_ui.app(view) |> almide_ui.background(snaidhm.hex(0x1A1B26)))
-}
+effect fn main() -> Unit = ui.run(view, theme: ui.Dark)

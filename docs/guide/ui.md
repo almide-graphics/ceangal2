@@ -9,7 +9,7 @@ var count = 0
 
 fn add() -> Unit = { count = count + 1 }
 
-fn view() -> v.View =
+fn view() -> v.ViewNode =
   v.col([
     v.text(int.to_string(count)),
     v.text("Add") |> v.on_click(() => add()),
@@ -59,7 +59,7 @@ Build views with ordinary functions; a component is a function that
 returns a view:
 
 ```almide
-fn button(title: String, on: effect () -> Unit) -> v.View =
+fn button(title: String, on: effect () -> Unit) -> v.ViewNode =
   v.text(title) |> v.px(16.0) |> v.py(8.0) |> v.rounded(8.0) |> v.bg(ACCENT)
     |> v.on_click(on) |> v.role(3) |> v.label(title)
 ```
@@ -71,7 +71,7 @@ fn button(title: String, on: effect () -> Unit) -> v.View =
 ```almide
 import almide_ui.widgets as w
 
-fn view() -> v.View = {
+fn view() -> v.ViewNode = {
   let th = w.system()            // w.light(), w.dark(), or your own Theme
   w.card(th, [
     w.heading(th, "Settings"),
@@ -142,7 +142,7 @@ Sizes are logical pixels: the same physical size on every screen.
 has (inside phones' safe areas), so `view()` can choose a layout:
 
 ```almide
-fn view() -> v.View =
+fn view() -> v.ViewNode =
   if almide_ui.viewport_width() < 600.0 then phone_layout() else wide_layout()
 ```
 
@@ -221,7 +221,7 @@ var name = ed.text_field("", "Your name")       // text, placeholder
 fn set_name(e: ed.Editor) -> Unit = { name = e }
 let keep_set_name = set_name
 
-fn view() -> v.View =
+fn view() -> v.ViewNode =
   v.col([
     ed.field("name", () => name, (e) => set_name(e), ed.light_theme())
       |> v.h(40.0) |> v.rounded(8.0) |> v.clip() |> v.label("Name"),
@@ -372,7 +372,7 @@ Anything else (a sensor, a native SDK) is a [native extension](native.md).
 snaidhm draws in physical pixels, so multiply by `almide_ui.pixel_scale()`:
 
 ```almide
-fn dot(c: snaidhm.Color) -> v.View =
+fn dot(c: snaidhm.Color) -> v.ViewNode =
   v.custom("dot", (x, y, w, h) => {
     let k = almide_ui.pixel_scale()
     let r = float.min(w, h) / 2.0 * k

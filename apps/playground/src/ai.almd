@@ -9,7 +9,7 @@
 // `=== name.almd ===` line, and every request can be undone.
 
 import ffi
-import almide_ui
+import almide_ui.runtime as almide_ui
 import almide_ui.editor as ed
 import almide_ui.host.sys as sys
 import almide_ui.host.net as net
