@@ -25,7 +25,7 @@ const labels = () => ev(`[...document.querySelectorAll("[aria-label]")].filter((
 let ok = false;
 try {
   await page.goto(`${server.url}/index.html`);
-  await waitFor(() => ev(`!!window.ceangal || getComputedStyle(document.getElementById("unsupported")).display !== "none"`), "the app starts");
+  await waitFor(() => ev(`!!window.almide_ui || getComputedStyle(document.getElementById("unsupported")).display !== "none"`), "the app starts");
   if (await ev(`getComputedStyle(document.getElementById("unsupported")).display !== "none"`)) throw new Error("the page says WebGPU is not available");
   const nodes = await waitFor(async () => { const l = await labels(); return l.length ? l : null; }, "accessibility nodes");
   console.log(`ok   started: ${nodes.length} accessibility nodes`);

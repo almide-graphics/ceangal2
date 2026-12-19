@@ -1,8 +1,8 @@
 // The iOS apps in the simulator, driven like a user: taps at the boxes the
 // app reports for its accessibility nodes, typing on the on-screen keyboard,
-// Home and back. The app writes its tree to a file (CEANGAL_A11Y_LOG, the
+// Home and back. The app writes its tree to a file (ALMIDE_UI_A11Y_LOG, the
 // text the Android E2E reads from logcat); the playground also writes the
-// tree of the program it runs (CEANGAL_GUI_A11Y).
+// tree of the program it runs (ALMIDE_UI_GUI_A11Y).
 //
 // tools/package_ios.sh <app> e2e runs these (tests/e2e/ios.mjs drives it).
 import XCTest
@@ -29,9 +29,9 @@ class E2E: XCTestCase {
         if fresh { try? FileManager.default.removeItem(atPath: data) }
         app = XCUIApplication()
         app.launchEnvironment = [
-            "CEANGAL_A11Y": "1", "CEANGAL_A11Y_LOG": a11yPath, "CEANGAL_GUI_A11Y": guiPath,
-            "CEANGAL_DATA_DIR": data, "CEANGAL_SECRETS": "file", "CEANGAL_LAUNCH": url,
-            "CEANGAL_RUN_LOG": runLogPath,
+            "ALMIDE_UI_A11Y": "1", "ALMIDE_UI_A11Y_LOG": a11yPath, "ALMIDE_UI_GUI_A11Y": guiPath,
+            "ALMIDE_UI_DATA_DIR": data, "ALMIDE_UI_SECRETS": "file", "ALMIDE_UI_LAUNCH": url,
+            "ALMIDE_UI_RUN_LOG": runLogPath,
         ]
         app.launch()
     }
@@ -233,7 +233,7 @@ final class PlaygroundE2E: E2E {
         }
         shot("examples")
         tap("Todo app")
-        until("the Todo example in the editor") { t in (self.node(t, "Code editor")?.value ?? "").contains("ceangal") }
+        until("the Todo example in the editor") { t in (self.node(t, "Code editor")?.value ?? "").contains("almide_ui") }
     }
 
     // The edit every platform makes (tests/lib/fixtures.mjs EDIT_TODO_KEYS):

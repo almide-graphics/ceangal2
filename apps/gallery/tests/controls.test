@@ -1,4 +1,4 @@
-# The standard controls by label, as `ceangal test` runs them on the web
+# The standard controls by label, as `almdui test` runs them on the web
 # and natively (docs/guide/testing.md).
 see "status: ready"
 tap "Save"

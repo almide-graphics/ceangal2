@@ -2,7 +2,7 @@
 # The macOS app for the Mac App Store: a universal (arm64 + x86_64) bundle
 # with App Sandbox, signed, wrapped in an installer pkg.
 #
-#   tools/package_macos.sh            (the app: $CEANGAL_APP, or `ceangal build macos`)
+#   tools/package_macos.sh            (the app: $ALMIDE_UI_APP, or `almdui build macos`)
 #   → $APP_OUT/macos/<Name>.app, $APP_OUT/macos/<key>.pkg
 #
 # Signing (from secrets in CI): MAC_APP_IDENTITY ("3rd Party Mac Developer
@@ -29,7 +29,7 @@ for arch in "${archs[@]}"; do
     x86_64) triple=x86_64-apple-darwin ;;
   esac
   bin="$out/$app-$arch"
-  MACOSX_DEPLOYMENT_TARGET=12.0 CEANGAL_BUILD_TAG="macos-$arch" "$root/tools/build_native.sh" -o "$bin" --target "$triple"
+  MACOSX_DEPLOYMENT_TARGET=12.0 ALMIDE_UI_BUILD_TAG="macos-$arch" "$root/tools/build_native.sh" -o "$bin" --target "$triple"
   bins+=("$bin")
 done
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources/assets"

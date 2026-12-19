@@ -65,7 +65,7 @@ function renderNative(bin, c) {
   const png = join(out, `${c.name}.native.png`);
   const script = c.bench ? `${c.script}; ${c.bench}` : c.script;
   const stdout = execFileSync(bin, [], {
-    env: { ...process.env, CEANGAL_HEADLESS: png, CEANGAL_SIZE: `${c.w}x${c.h}`, CEANGAL_SCALE: String(c.scale || 1), CEANGAL_SCRIPT: script, CEANGAL_ASSETS: join(root, "assets") },
+    env: { ...process.env, ALMIDE_UI_HEADLESS: png, ALMIDE_UI_SIZE: `${c.w}x${c.h}`, ALMIDE_UI_SCALE: String(c.scale || 1), ALMIDE_UI_SCRIPT: script, ALMIDE_UI_ASSETS: join(root, "assets") },
     stdio: ["ignore", "pipe", "inherit"],
   }).toString();
   const m = stdout.match(/bench: frames=(\d+) avg_ms=([\d.]+) p95_ms=([\d.]+) max_ms=([\d.]+)/);

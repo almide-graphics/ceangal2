@@ -9,11 +9,11 @@
 // `=== name.almd ===` line, and every request can be undone.
 
 import ffi
-import ceangal
-import ceangal.editor as ed
-import ceangal.host.sys as sys
-import ceangal.host.net as net
-import ceangal.host.storage as storage
+import almide_ui
+import almide_ui.editor as ed
+import almide_ui.host.sys as sys
+import almide_ui.host.net as net
+import almide_ui.host.storage as storage
 import json
 import self.state as st
 
@@ -119,7 +119,7 @@ pub effect fn toggle() -> Unit = {
   open = not open
   // without a key the card stays until Done (it must not vanish mid-typing)
   if open and not has_key() then settings_open = true else ()
-  if open then ceangal.focus(if has_key() then "ai-prompt" else "ai-key") else ()
+  if open then almide_ui.focus(if has_key() then "ai-prompt" else "ai-key") else ()
 }
 
 pub fn close() -> Unit = { open = false }
@@ -129,18 +129,18 @@ pub fn show_settings() -> Bool = settings_open or not has_key()
 pub effect fn toggle_settings() -> Unit = {
   ensure_loaded()!
   settings_open = not show_settings()
-  if settings_open then ceangal.focus("ai-key") else ceangal.focus("ai-prompt")
+  if settings_open then almide_ui.focus("ai-key") else almide_ui.focus("ai-prompt")
 }
 pub fn model_label() -> String = models(provider)[model_ix].label
 
 // A new session: the conversation starts over (the files stay as they are).
-pub fn new_chat() -> Unit = if phase == 0 then { entries = []; expanded = []; turns = 0; mode = -1; ceangal.focus("ai-prompt") } else ()
+pub fn new_chat() -> Unit = if phase == 0 then { entries = []; expanded = []; turns = 0; mode = -1; almide_ui.focus("ai-prompt") } else ()
 
 // Whether the next request writes a new program: the user's pick, else a new
 // program when the session is fresh and the project is still an untouched
 // example, else an edit.
 pub fn writes_new() -> Bool = if mode >= 0 then mode == 1 else turns == 0 and st.untouched()
-pub fn set_mode(new_program: Bool) -> Unit = { mode = if new_program then 1 else 0; ceangal.focus("ai-prompt") }
+pub fn set_mode(new_program: Bool) -> Unit = { mode = if new_program then 1 else 0; almide_ui.focus("ai-prompt") }
 
 fn names(fs: List[(String, String)]) -> String = {
   var ns: List[String] = []
@@ -199,13 +199,13 @@ pub fn has_key() -> Bool = string.trim(ed.to_string(key_field)) != ""
 
 fn note(kind: Int, text: String, detail: String) -> Unit = {
   list.push(entries, { kind: kind, text: text, detail: detail, files: [] })
-  ceangal.scroll_to_end("ai-log")
+  almide_ui.scroll_to_end("ai-log")
 }
 
 // While streaming, the last entry counts the lines written so far.
 fn writing(text: String) -> Unit = {
   let n = list.len(entries)
-  if n > 0 and entries[n - 1].kind == 1 then { entries[n - 1] = { kind: 1, text: text, detail: "", files: [] }; ceangal.scroll_to_end("ai-log") }
+  if n > 0 and entries[n - 1].kind == 1 then { entries[n - 1] = { kind: 1, text: text, detail: "", files: [] }; almide_ui.scroll_to_end("ai-log") }
   else note(1, text, "")
 }
 
@@ -504,20 +504,20 @@ fn finish(msg: String) -> Unit = { phase = 0; req_id = -1; st.set_status(msg) }
 pub effect fn generate() -> Unit = {
   ensure_loaded()!
   if phase != 0 then stop()
-  else if not has_key() then { open = true; settings_open = true; st.set_status("Enter your API key first"); ceangal.focus("ai-key") }
+  else if not has_key() then { open = true; settings_open = true; st.set_status("Enter your API key first"); almide_ui.focus("ai-key") }
   else {
     let prompt = string.trim(ed.to_string(prompt_field))
-    if prompt == "" then { st.set_status("Describe what to generate"); ceangal.focus("ai-prompt") }
+    if prompt == "" then { st.set_status("Describe what to generate"); almide_ui.focus("ai-prompt") }
     else {
       prompt_field = ed.set_text(prompt_field, "")
       settings_open = false
       // Phone layout: close the sheet and show the editor, so the code is
       // seen streaming in.
-      if ceangal.viewport_width() < 760.0 then { open = false; st.show_code() } else ()
+      if almide_ui.viewport_width() < 760.0 then { open = false; st.show_code() } else ()
       let fresh = writes_new()
       let fs = st.files()
       list.push(entries, { kind: 0, text: prompt, detail: if fresh then "New program" else "Edit · " + names(fs), files: fs })
-      ceangal.scroll_to_end("ai-log")
+      almide_ui.scroll_to_end("ai-log")
       // A new program needs only the request; an edit carries every file.
       messages = [{ role: "user", content:
         if fresh then prompt + "\n\n" + FORMAT
@@ -533,9 +533,9 @@ pub effect fn generate() -> Unit = {
 // "Fix with AI" after a failed run: start the repair loop from the project.
 pub effect fn fix_last_run() -> Unit = {
   ensure_loaded()!
-  if not has_key() then { open = true; settings_open = true; st.set_status("Add an API key to fix with AI"); ceangal.focus("ai-key") }
+  if not has_key() then { open = true; settings_open = true; st.set_status("Add an API key to fix with AI"); almide_ui.focus("ai-key") }
   else if phase == 0 and not st.last_run_ok and st.last_run_error != "" then {
-    if ceangal.viewport_width() >= 760.0 then open = true else ()
+    if almide_ui.viewport_width() >= 760.0 then open = true else ()
     let fs = st.files()
     list.push(entries, { kind: 0, text: "Fix the last run", detail: "Edit · " + names(fs), files: fs })
     note(3, first_line(st.last_run_error), st.last_run_error)

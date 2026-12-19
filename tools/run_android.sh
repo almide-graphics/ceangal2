@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# `ceangal run android`: build the app for the connected device or running
+# `almdui run android`: build the app for the connected device or running
 # emulator's ABI, install and launch it, then follow its log.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

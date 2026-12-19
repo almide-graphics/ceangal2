@@ -1,15 +1,15 @@
-// ceangal — build, run and package a ceangal app for every platform
+// Almide UI — build, run and package a Almide UI app for every platform
 // (docs/adr/0006).
 //
-//   ceangal new <dir> [--id ID] [--name NAME]
-//   ceangal build <target> [--app DIR]     web native macos ios ios-sim android linux windows
-//   ceangal run <target> [--app DIR]       web macos linux windows ios android
-//   ceangal icons [--app DIR]
-//   ceangal env [--pwsh] [--app DIR]       the app's settings as shell exports
-//   ceangal info [--app DIR]
-//   ceangal dev [web|macos|linux|windows] [--port N] [--app DIR]
-//   ceangal doctor [target…] [--app DIR]
-//   ceangal --version
+//   almdui new <dir> [--id ID] [--name NAME]
+//   almdui build <target> [--app DIR]     web native macos ios ios-sim android linux windows
+//   almdui run <target> [--app DIR]       web macos linux windows ios android
+//   almdui icons [--app DIR]
+//   almdui env [--pwsh] [--app DIR]       the app's settings as shell exports
+//   almdui info [--app DIR]
+//   almdui dev [web|macos|linux|windows] [--port N] [--app DIR]
+//   almdui doctor [target…] [--app DIR]
+//   almdui --version
 
 import fs
 import env
@@ -19,10 +19,10 @@ import self.manifest as mf
 import self.template
 import self.dev
 
-// The framework release this CLI belongs to: `ceangal new` pins apps to it.
+// The framework release this CLI belongs to: `almdui new` pins apps to it.
 let VERSION = "0.2.0"
 
-let USAGE = "usage: ceangal <command> [options]
+let USAGE = "usage: almide_ui <command> [options]
 
   new <dir> [--id ID] [--name NAME]   create an app
   dev [target] [--port N]             build, watch, rebuild: web (default, reloads
@@ -34,7 +34,7 @@ let USAGE = "usage: ceangal <command> [options]
   doctor [target…]                    what each target needs, and what is missing
   icons                               every platform's icons from icon.png
   env [--pwsh]                        the app's settings as shell exports
-  info                                what ceangal.toml says
+  info                                what almide-ui.toml says
 
   --app DIR   the app's directory (default: the current one)
   --version   this CLI's (and the framework release's) version"
@@ -66,22 +66,22 @@ fn value_of(o: Opts, name: String) -> String = {
 
 // ── the framework ──
 //
-// `[framework] path` (a checkout), else $CEANGAL_SDK, else the release
-// `[framework] version` kept in ~/.ceangal/sdk/<version>.
+// `[framework] path` (a checkout), else $ALMIDE_UI_SDK, else the release
+// `[framework] version` kept in ~/.almdui/sdk/<version>.
 effect fn sdk_of(app: mf.App) -> Result[String, String] =
   if app.sdk_path != "" then ok(sh.real(app.sdk_path))
-  else match env.get("CEANGAL_SDK") {
+  else match env.get("ALMIDE_UI_SDK") {
     some(p) => ok(sh.real(p)),
-    none => if app.sdk_version == "" then err("ceangal.toml: set [framework] path or version (or $CEANGAL_SDK)")
+    none => if app.sdk_version == "" then err("almide-ui.toml: set [framework] path or version (or $ALMIDE_UI_SDK)")
       else {
         // PowerShell and cmd have no $HOME
         let home = string.replace(env.get("HOME") ?? (env.get("USERPROFILE") ?? "."), "\\", "/")
-        let dir = home + "/.ceangal/sdk/" + app.sdk_version
-        if fs.exists(dir + "/ceangal") then ok(dir)
+        let dir = home + "/.almdui/sdk/" + app.sdk_version
+        if fs.exists(dir + "/almide_ui") then ok(dir)
         else {
-          dev.say("Fetching the ceangal framework " + app.sdk_version + "…")
-          let code = sh.run("git", ["-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", "v" + app.sdk_version, "https://github.com/almide-graphics/ceangal2", dir])
-          if code == 0 then ok(dir) else err("could not fetch ceangal " + app.sdk_version)
+          dev.say("Fetching the Almide UI framework " + app.sdk_version + "…")
+          let code = sh.run("git", ["-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", "v" + app.sdk_version, "https://github.com/almide/almide-ui", dir])
+          if code == 0 then ok(dir) else err("could not fetch Almide UI " + app.sdk_version)
         }
       },
   }
@@ -93,7 +93,7 @@ fn env_pairs(app: mf.App, sdk: String) -> List[(String, String)] = {
   var deps: List[String] = []
   for d in app.native_deps { list.push(deps, d.name + " = " + d.spec) }
   [
-    ("CEANGAL_SDK", sdk), ("APP_DIR", app.dir), ("APP_KEY", app.key), ("APP_ID", app.id),
+    ("ALMIDE_UI_SDK", sdk), ("APP_DIR", app.dir), ("APP_KEY", app.key), ("APP_ID", app.id),
     ("APP_NAME", app.name), ("APP_VERSION", app.version), ("APP_BUILD", int.to_string(app.build)),
     ("VERSION", app.version), ("VERSION_CODE", int.to_string(app.build)),
     ("APP_ENTRY", app.entry), ("APP_ICON", app.icon), ("APP_ICON_BG", app.icon_bg),
@@ -104,7 +104,7 @@ fn env_pairs(app: mf.App, sdk: String) -> List[(String, String)] = {
     ("APP_NATIVE_DIR", app.native_dir), ("APP_NATIVE_DEPS", list.join(deps, "\n")),
     ("APP_WEB_BOOT", app.web_boot), ("APP_WEB_FILES", list.join(app.web_files, "\n")),
     ("APP_WEB_PREBUILD", app.web_prebuild), ("APP_WEB_OUT", app.web_out), ("APP_LINUX_ID", app.linux_id),
-    ("APP_STORE", app.store), ("APP_OUT", app.out), ("CEANGAL_APP_ID", app.id),
+    ("APP_STORE", app.store), ("APP_OUT", app.out), ("ALMIDE_UI_APP_ID", app.id),
   ]
 }
 
@@ -132,7 +132,7 @@ effect fn test_files(app: mf.App, given: List[String]) -> Result[List[String], S
     ok(list.map(list.sort(list.filter(names, (n) => string.ends_with(n, ".test"))), (n) => app.dir + "/tests/" + n))
   }
 
-// `ceangal test [web|native|all] [file.test…]`: the app's tests against its
+// `almdui test [web|native|all] [file.test…]`: the app's tests against its
 // web build (headless Chrome) and/or its native build (headless).
 effect fn run_tests(app: mf.App, sdk: String, target: String, given: List[String]) -> Result[Unit, String] = {
   let files = test_files(app, given)!
@@ -142,23 +142,23 @@ effect fn run_tests(app: mf.App, sdk: String, target: String, given: List[String
     var failed = 0
     if target == "web" or target == "all" then {
       build(app, sdk, "web")!
-      dev.say("ceangal test web: " + int.to_string(list.len(files)) + " file(s)")
+      dev.say("almdui test web: " + int.to_string(list.len(files)) + " file(s)")
       if tool(app, sdk, "node", [sdk + "/tests/e2e/app_test.mjs", app.web_out] + files + ["--shots", shots + "/web"]) != 0 then failed = failed + 1 else ()
     } else ()
     if target == "native" or target == "all" then {
       let exe = build_native(app, sdk)!
       let sep = if sh.os() == "windows" then ";" else ":"
       let assets = list.join(app.assets + [sdk + "/assets"], sep)
-      dev.say("ceangal test native: " + int.to_string(list.len(files)) + " file(s)")
+      dev.say("almdui test native: " + int.to_string(list.len(files)) + " file(s)")
       fs.mkdir_p(shots + "/native")!
       for f in files {
         let name = match list.last(string.split(f, "/")) { some(n) => string.replace(n, ".test", ""), none => "test" }
-        let code = sh.run_env(exe, [], app.dir, ["CEANGAL_HEADLESS", "CEANGAL_TEST", "CEANGAL_ASSETS", "CEANGAL_SIZE"],
+        let code = sh.run_env(exe, [], app.dir, ["ALMIDE_UI_HEADLESS", "ALMIDE_UI_TEST", "ALMIDE_UI_ASSETS", "ALMIDE_UI_SIZE"],
           [shots + "/native/" + name + ".png", f, assets, "420x860"])
         if code != 0 then failed = failed + 1 else ()
       }
     } else ()
-    if target != "web" and target != "native" and target != "all" then err("ceangal test runs web, native or all (\"" + target + "\" is not one)")
+    if target != "web" and target != "native" and target != "all" then err("almdui test runs web, native or all (\"" + target + "\" is not one)")
     else if failed > 0 then err("tests failed (screenshots in " + shots + ")")
     else ok(())
   }
@@ -194,13 +194,13 @@ fn run(app: mf.App, sdk: String, target: String) -> Result[Unit, String] =
     let exe = build_native(app, sdk)!
     let sep = if sh.os() == "windows" then ";" else ":"
     let assets = list.join(app.assets + [sdk + "/assets"], sep)
-    check(sh.run_env(exe, [], app.dir, ["CEANGAL_ASSETS"], [assets]), app.name)
+    check(sh.run_env(exe, [], app.dir, ["ALMIDE_UI_ASSETS"], [assets]), app.name)
   }
   else if target == "ios" then check(script(app, sdk, "run_ios.sh", []), "the iOS run")
   else if target == "android" then check(script(app, sdk, "run_android.sh", []), "the Android run")
   else err("unknown run target \"" + target + "\"\n" + USAGE)
 
-let EDITOR_HEADER = "# Written by ceangal for editors and `almide check` (not committed)."
+let EDITOR_HEADER = "# Written by almide_ui for editors and `almide check` (not committed)."
 
 // The app's almide.toml, pointing at this machine's framework, unless the
 // app keeps its own (one without the header).
@@ -208,11 +208,11 @@ effect fn editor_manifest(app: mf.App, sdk: String) -> Result[Unit, String] = {
   let file = app.dir + "/almide.toml"
   let own = if app.native_dir != "" then ", \".\"" else ""
   let text = EDITOR_HEADER + "\n[package]\nname = \"" + app.key + "\"\nversion = \"" + app.version + "\"\n\n[dependencies]\n"
-    + "ceangal = { path = \"" + sdk + "/ceangal\" }\nsnaidhm = { path = \"" + sdk + "/snaidhm\" }\n"
+    + "almide_ui = { path = \"" + sdk + "/almide_ui\" }\nsnaidhm = { path = \"" + sdk + "/snaidhm\" }\n"
     // An app with its own native modules grants them to itself and to
-    // ceangal, which reaches them through the app's view and handlers.
-    + "\n[permissions]\nnative = [\"ceangal\", \"snaidhm\"" + own + "]\n"
-    + "\n[permissions.of.ceangal]\nnative = [\"snaidhm\"" + own + "]\n"
+    // Almide UI, which reaches them through the app's view and handlers.
+    + "\n[permissions]\nnative = [\"almide_ui\", \"snaidhm\"" + own + "]\n"
+    + "\n[permissions.of.almide_ui]\nnative = [\"snaidhm\"" + own + "]\n"
   let current = if fs.exists(file) then fs.read_text(file)! else ""
   if current == text or (current != "" and not string.starts_with(current, EDITOR_HEADER)) then ok(())
   else fs.write_text(file, text)
@@ -244,7 +244,7 @@ effect fn with_app(o: Opts, cmd: String) -> Result[Unit, String] = {
     }
     else if cmd == "build" or cmd == "run" then match list.get(o.words, 1) {
       some(t) => if cmd == "build" then build(app, sdk, t) else run(app, sdk, t),
-      none => err("usage: ceangal " + cmd + " <target>"),
+      none => err("usage: almdui " + cmd + " <target>"),
     }
     else if cmd == "test" then {
       let target = match list.get(o.words, 1) { some(t) => if string.ends_with(t, ".test") then "all" else t, none => "all" }
@@ -260,7 +260,7 @@ effect fn with_app(o: Opts, cmd: String) -> Result[Unit, String] = {
         let sep = if sh.os() == "windows" then ";" else ":"
         dev.desktop(app, sdk, env_pairs(app, sdk), exe, list.join(app.assets + [sdk + "/assets"], sep))
       }
-      else err("ceangal dev runs web, macos, linux or windows (\"" + target + "\" is not one); for phones: ceangal run ios / android")
+      else err("almdui dev runs web, macos, linux or windows (\"" + target + "\" is not one); for phones: almdui run ios / android")
     }
     else if cmd == "doctor" then check(script(app, sdk, "doctor.sh", list.drop(o.words, 1)), "doctor")
     else if cmd == "icons" then check(tool(app, sdk, "python3", [sdk + "/tools/app_icons.py"] + o.flags), "making the icons")
@@ -270,18 +270,18 @@ effect fn with_app(o: Opts, cmd: String) -> Result[Unit, String] = {
 }
 
 effect fn command(o: Opts) -> Result[Unit, String] = match list.get(o.words, 0) {
-  none => ok(println(if list.contains(o.flags, "--version") then "ceangal " + VERSION else USAGE)),
+  none => ok(println(if list.contains(o.flags, "--version") then "almdui " + VERSION else USAGE)),
   some(cmd) =>
     if cmd == "help" or list.contains(o.flags, "--help") then ok(println(USAGE))
-    else if cmd == "version" then ok(println("ceangal " + VERSION))
+    else if cmd == "version" then ok(println("almdui " + VERSION))
     else if cmd == "new" then match list.get(o.words, 1) {
       some(dir) => { let msg = template.create(dir, value_of(o, "--id"), value_of(o, "--name"), VERSION)!; ok(println(msg)) },
-      none => err("usage: ceangal new <dir> [--id ID] [--name NAME]"),
+      none => err("usage: almdui new <dir> [--id ID] [--name NAME]"),
     }
     else with_app(o, cmd),
 }
 
 effect fn main() -> Unit = match command(parse_args(env.args())) {
   ok(_) => (),
-  err(e) => { eprintln("ceangal: " + e); process.exit(1) },
+  err(e) => { eprintln("almdui: " + e); process.exit(1) },
 }

@@ -24,7 +24,7 @@ const adb = (...a) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const apk = process.argv[2] || "out/gallery/android/gallery.apk";
-const pkg = "dev.almide.ceangal.gallery";
+const pkg = "dev.almide.ui.gallery";
 
 // What accessibility services see: each node's class, description and
 // bounds (physical px).

@@ -33,12 +33,12 @@ for (const cat of manifest.categories) for (const ex of cat.examples) {
 const selected = programs.filter((p) => !only || p.id === only || p.id === `example ${only}`);
 
 // Native expectation: materialised like a local project (src/*.almd, data at the root).
-const scratch = join(realpathSync(tmpdir()), `ceangal2-fixtures-${process.pid}`);
+const scratch = join(realpathSync(tmpdir()), `almdui-fixtures-${process.pid}`);
 function native(p) {
   const dir = join(scratch, p.id.replace(/\W+/g, "_"));
   mkdirSync(join(dir, "src"), { recursive: true });
   // GUI programs build against this repo's packages (what the playground bundles).
-  const deps = p.gui ? `\n[dependencies]\nceangal = { path = "${join(root, "ceangal")}" }\nsnaidhm = { path = "${join(root, "snaidhm")}" }\n\n[permissions]\nnative = ["ceangal", "snaidhm"]\n\n[permissions.of.ceangal]\nnative = ["snaidhm"]\n` : "";
+  const deps = p.gui ? `\n[dependencies]\nalmide_ui = { path = "${join(root, "almide_ui")}" }\nsnaidhm = { path = "${join(root, "snaidhm")}" }\n\n[permissions]\nnative = ["almide_ui", "snaidhm"]\n\n[permissions.of.almide_ui]\nnative = ["snaidhm"]\n` : "";
   writeFileSync(join(dir, "almide.toml"), `[package]\nname = "fixture"\nversion = "0.1.0"\n${deps}`);
   for (const [name, content] of Object.entries(p.files)) writeFileSync(name.endsWith(".almd") ? join(dir, "src", name) : join(dir, name), content);
   if (p.gui) {

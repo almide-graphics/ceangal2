@@ -1,4 +1,4 @@
-//! `ceangal dev`: what the edit-build-reload loop needs that the stdlib does
+//! `almdui dev`: what the edit-build-reload loop needs that the stdlib does
 //! not have — a stamp of the app's files to notice changes, a small static
 //! server whose pages reload themselves after each build (and show the
 //! build's error instead when it fails), an atomic swap of the served build,
@@ -51,9 +51,9 @@ pub fn dev_sleep(ms: i64) { std::thread::sleep(std::time::Duration::from_millis(
 struct Served { root: String, version: u64, error: String }
 static SERVED: Mutex<Option<Served>> = Mutex::new(None);
 
-/// Polls /__ceangal/version: reloads on a new build, shows the error of a
+/// Polls /__almide_ui/version: reloads on a new build, shows the error of a
 /// failed one (and clears it when the next build succeeds).
-const RELOAD: &str = r#"<script>(()=>{let v=null,box=null;const show=(t)=>{if(!box){box=document.createElement("pre");box.style.cssText="position:fixed;inset:0;margin:0;padding:24px;background:rgba(20,10,12,.94);color:#ffd7d7;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow:auto;z-index:2147483647";document.documentElement.appendChild(box)}box.textContent="ceangal dev: the build failed\n\n"+t};setInterval(async()=>{try{const t=await (await fetch("/__ceangal/version",{cache:"no-store"})).text();if(v===null){v=t;if(t.startsWith("e"))show(await (await fetch("/__ceangal/error",{cache:"no-store"})).text());return}if(t===v)return;v=t;if(t.startsWith("e"))show(await (await fetch("/__ceangal/error",{cache:"no-store"})).text());else location.reload()}catch(e){}},400)})()</script>"#;
+const RELOAD: &str = r#"<script>(()=>{let v=null,box=null;const show=(t)=>{if(!box){box=document.createElement("pre");box.style.cssText="position:fixed;inset:0;margin:0;padding:24px;background:rgba(20,10,12,.94);color:#ffd7d7;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow:auto;z-index:2147483647";document.documentElement.appendChild(box)}box.textContent="almdui dev: the build failed\n\n"+t};setInterval(async()=>{try{const t=await (await fetch("/__almide_ui/version",{cache:"no-store"})).text();if(v===null){v=t;if(t.startsWith("e"))show(await (await fetch("/__almide_ui/error",{cache:"no-store"})).text());return}if(t===v)return;v=t;if(t.startsWith("e"))show(await (await fetch("/__almide_ui/error",{cache:"no-store"})).text());else location.reload()}catch(e){}},400)})()</script>"#;
 
 fn content_type(p: &Path) -> &'static str {
     match p.extension().and_then(|e| e.to_str()).unwrap_or("") {
@@ -83,11 +83,11 @@ fn respond(mut s: std::net::TcpStream) {
         let _ = s.write_all(head.as_bytes());
         let _ = s.write_all(body);
     };
-    if path == "/__ceangal/version" {
+    if path == "/__almide_ui/version" {
         let v = if error.is_empty() { format!("{version}") } else { format!("e{version}") };
         return send(&mut s, "200 OK", "text/plain", v.as_bytes());
     }
-    if path == "/__ceangal/error" { return send(&mut s, "200 OK", "text/plain; charset=utf-8", error.as_bytes()) }
+    if path == "/__almide_ui/error" { return send(&mut s, "200 OK", "text/plain; charset=utf-8", error.as_bytes()) }
     let rel = percent_decode(path.trim_start_matches('/'));
     if rel.split('/').any(|c| c == "..") { return send(&mut s, "403 Forbidden", "text/plain", b"forbidden") }
     let mut file = Path::new(&root).join(&rel);
@@ -103,7 +103,7 @@ fn respond(mut s: std::net::TcpStream) {
         }
         // before the first build lands: a page that waits for it
         Err(_) if rel.is_empty() || rel == "index.html" => {
-            let page = format!("<!doctype html><meta charset=utf-8><title>ceangal dev</title><body style=\"font:15px system-ui;padding:32px\">Building…{RELOAD}</body>");
+            let page = format!("<!doctype html><meta charset=utf-8><title>almdui dev</title><body style=\"font:15px system-ui;padding:32px\">Building…{RELOAD}</body>");
             send(&mut s, "200 OK", "text/html; charset=utf-8", page.as_bytes())
         }
         Err(_) => send(&mut s, "404 Not Found", "text/plain", b"not found"),
@@ -127,7 +127,7 @@ fn percent_decode(s: &str) -> String {
 /// Serve `root` on 127.0.0.1:`port` from a background thread; the port, or
 /// -1 when it cannot listen.
 pub fn dev_serve(root: &str, port: i64) -> i64 {
-    let listener = match std::net::TcpListener::bind(("127.0.0.1", port as u16)) { Ok(l) => l, Err(e) => { eprintln!("ceangal: cannot listen on port {port}: {e}"); return -1 } };
+    let listener = match std::net::TcpListener::bind(("127.0.0.1", port as u16)) { Ok(l) => l, Err(e) => { eprintln!("almdui: cannot listen on port {port}: {e}"); return -1 } };
     let actual = listener.local_addr().map(|a| a.port() as i64).unwrap_or(port);
     *SERVED.lock().unwrap() = Some(Served { root: root.to_string(), version: 0, error: String::new() });
     std::thread::spawn(move || {
@@ -215,7 +215,7 @@ pub fn dev_spawn(cmd: &str, args: &[String], dir: &str, keys: &[String], vals: &
             CHILDREN.lock().unwrap().get_or_insert_with(HashMap::new).insert(id, child);
             id
         }
-        Err(e) => { eprintln!("ceangal: cannot run {cmd}: {e}"); -1 }
+        Err(e) => { eprintln!("almdui: cannot run {cmd}: {e}"); -1 }
     }
 }
 

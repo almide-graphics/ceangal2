@@ -1,4 +1,4 @@
-// A user GUI program (a ceangal app the playground compiled) running in its
+// A user GUI program (a Almide UI app the playground compiled) running in its
 // own Worker: own GPUDevice, an OffscreenCanvas, and an in-memory storage
 // sandbox. DOM work (events, IME, ARIA, cursor…) stays on the page: requests
 // go out as { t: "ui", op, args } and input comes back as { t: "ev", … }.

@@ -1,27 +1,24 @@
-// `ceangal new`: a counter app with its manifest, editor setup and CI.
+// `almdui new`: a counter app with its manifest, editor setup and CI.
 
 import fs
 import env
 import self.manifest as mf
 import self.check
 
-let MAIN = "// A counter: the ceangal starter app. Click the button to count.
+let MAIN = "// A counter: the Almide UI starter app. Click the button to count.
 
-import ceangal
-import ceangal.view as v
-import ceangal.widgets as w
+import almide_ui
+import almide_ui.view as v
+import almide_ui.widgets as w
 
 var count = 0
 
 fn bump() -> Unit = { count = count + 1 }
 
-// Functions reached only from closures (almide/almide#3296).
-let keep_bump = bump
-
 fn view() -> v.View = {
   // light or dark, as the system is (and it follows when that changes)
   let th = w.system()
-  ceangal.set_background(th.bg)
+  almide_ui.set_background(th.bg)
   v.col([
     w.title(th, \"__NAME__\"),
     v.text(int.to_string(count)) |> v.font(64.0) |> v.bold() |> v.color(th.text),
@@ -29,11 +26,11 @@ fn view() -> v.View = {
   ]) |> v.gap(20.0) |> v.align(v.Middle) |> v.justify(v.Center) |> v.fill()
 }
 
-@export(wasm, \"ceangal_event\")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, \"almide_ui_event\")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 
-effect fn main() -> Unit = ceangal.run(ceangal.app(view))
+effect fn main() -> Unit = almide_ui.run(almide_ui.app(view))
 "
 
 let MANIFEST = "[app]
@@ -42,7 +39,7 @@ name = \"__NAME__\"
 version = \"0.1.0\"
 build = 1
 entry = \"src/main.almd\"
-# icon = \"icon.png\"            # 1024 px; `ceangal icons` makes every size from it
+# icon = \"icon.png\"            # 1024 px; `almdui icons` makes every size from it
 icon_background = \"#1A1B26\"
 assets = []
 network = false
@@ -58,31 +55,31 @@ let WORKFLOW = "name: app
 on: [push, pull_request]
 jobs:
   app:
-    uses: almide-graphics/ceangal2/.github/workflows/app.yml@v__VERSION__
+    uses: almide/almide-ui/.github/workflows/app.yml@v__VERSION__
     secrets: inherit
 "
 
 let README = "# __NAME__
 
-An app made with [ceangal](https://github.com/almide-graphics/ceangal2): one
+An app made with [Almide UI](https://github.com/almide/almide-ui): one
 Almide source for the web, iOS, macOS, Android, Windows and Linux.
 
 ```sh
-ceangal dev            # the web build at http://localhost:8000, reloaded on save
-ceangal dev macos      # the desktop app, restarted on save (or linux / windows)
-ceangal run ios        # the simulator (or android: an emulator or a device)
-ceangal build android  # web native macos ios ios-sim android linux windows
-ceangal test           # tests/*.test on the web build and the native build
-ceangal doctor         # what each platform needs on this machine
+almdui dev            # the web build at http://localhost:8000, reloaded on save
+almdui dev macos      # the desktop app, restarted on save (or linux / windows)
+almdui run ios        # the simulator (or android: an emulator or a device)
+almdui build android  # web native macos ios ios-sim android linux windows
+almdui test           # tests/*.test on the web build and the native build
+almdui doctor         # what each platform needs on this machine
 ```
 
-- `src/main.almd`: the app ([UI guide](https://github.com/almide-graphics/ceangal2/blob/main/docs/guide/ui.md))
-- `ceangal.toml`: its identity and settings ([reference](https://github.com/almide-graphics/ceangal2/blob/main/docs/guide/ceangal-toml.md))
+- `src/main.almd`: the app ([UI guide](https://github.com/almide/almide-ui/blob/main/docs/guide/ui.md))
+- `almide-ui.toml`: its identity and settings ([reference](https://github.com/almide/almide-ui/blob/main/docs/guide/almide-ui-toml.md))
 - `.github/workflows/app.yml`: CI builds every platform on each push
-- Store icons, listing and signing: [stores](https://github.com/almide-graphics/ceangal2/blob/main/docs/guide/stores.md)
+- Store icons, listing and signing: [stores](https://github.com/almide/almide-ui/blob/main/docs/guide/stores.md)
 "
 
-let TEST = "# `ceangal test` runs this against the web build and the native build:
+let TEST = "# `almdui test` runs this against the web build and the native build:
 # each line is a step, views are found by their accessible labels
 # (docs/guide/testing.md).
 see \"Count\"
@@ -92,7 +89,7 @@ tap \"Count\"
 see \"2\"
 "
 
-// almide.toml is written by every `ceangal` command for editors and
+// almide.toml is written by every `almdui` command for editors and
 // `almide check`, with paths to this machine's framework (almide/almide#3381).
 let GITIGNORE = "/build/\n/target/\n/almide.toml\n/almide.lock\n"
 
@@ -109,10 +106,10 @@ fn title_of(base: String) -> String = {
 }
 
 // Creates `dir`; `id` and `name` default from its last path segment. A
-// framework checkout found via $CEANGAL_SDK is used by path, otherwise the
+// framework checkout found via $ALMIDE_UI_SDK is used by path, otherwise the
 // app pins this CLI's framework version.
 pub effect fn create(dir: String, id_given: String, name_given: String, version: String) -> Result[String, String] = {
-  if fs.exists(dir + "/ceangal.toml") then err(dir + " already has a ceangal.toml")
+  if fs.exists(dir + "/almide-ui.toml") then err(dir + " already has a almide-ui.toml")
   else if id_given != "" and not check.valid_id(id_given) then
     err("--id " + id_given + ": an app ID is reverse-DNS, two or more parts of letters, digits and _, each starting with a letter (dev.example.todo)")
   else {
@@ -120,20 +117,20 @@ pub effect fn create(dir: String, id_given: String, name_given: String, version:
     let key = mf.key_of("x." + base, "")
     let id = if id_given != "" then id_given else "dev.example." + key
     let name = if name_given != "" then name_given else title_of(base)
-    let framework = match env.get("CEANGAL_SDK") {
+    let framework = match env.get("ALMIDE_UI_SDK") {
       // forward slashes: a Windows path's backslashes are escapes in TOML
       some(p) => "path = \"" + string.replace(p, "\\", "/") + "\"",
       none => "version = \"" + version + "\"",
     }
     fs.mkdir_p(dir + "/src")!
     fs.mkdir_p(dir + "/.github/workflows")!
-    fs.write_text(dir + "/ceangal.toml", fill(MANIFEST, id, name, key, framework))!
+    fs.write_text(dir + "/almide-ui.toml", fill(MANIFEST, id, name, key, framework))!
     fs.write_text(dir + "/src/main.almd", fill(MAIN, id, name, key, framework))!
     fs.write_text(dir + "/.github/workflows/app.yml", string.replace(WORKFLOW, "__VERSION__", version))!
     fs.write_text(dir + "/README.md", fill(README, id, name, key, framework))!
     fs.mkdir_p(dir + "/tests")!
     fs.write_text(dir + "/tests/count.test", TEST)!
     fs.write_text(dir + "/.gitignore", GITIGNORE)!
-    ok("Created " + name + " (" + id + ") in " + dir + "\n\n  cd " + dir + "\n  ceangal dev           # http://localhost:8000, rebuilt and reloaded on save\n  ceangal run macos     # or web, linux, windows, ios, android")
+    ok("Created " + name + " (" + id + ") in " + dir + "\n\n  cd " + dir + "\n  almdui dev           # http://localhost:8000, rebuilt and reloaded on save\n  almdui run macos     # or web, linux, windows, ios, android")
   }
 }

@@ -22,7 +22,7 @@ import { start, UnsupportedError } from "./host.js";
 import { playgroundOptions } from "./boot.js";
 
 try {
-  window.ceangal = await start({ ...(await playgroundOptions()), canvas: document.getElementById("app"), onError: (e) => {
+  window.almide_ui = await start({ ...(await playgroundOptions()), canvas: document.getElementById("app"), onError: (e) => {
     console.error(e);
     document.getElementById("crashed").style.display = "block";
   } });

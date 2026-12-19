@@ -1,7 +1,7 @@
 # Linux build + headless test environment for the native playground
 # (CI's native-linux job runs the same steps on ubuntu-latest).
-#   docker build -t ceangal2-linux -f tools/docker/linux.Dockerfile tools/docker
-#   docker run --rm -v "$PWD":/src -v ceangal2-cargo:/root/.cargo/registry ceangal2-linux \
+#   docker build -t almdui-linux -f tools/docker/linux.Dockerfile tools/docker
+#   docker run --rm -v "$PWD":/src -v almdui-cargo:/root/.cargo/registry almdui-linux \
 #     bash -c 'tools/build_native.sh && node tests/e2e/native.mjs'
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive

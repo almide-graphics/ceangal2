@@ -1,6 +1,6 @@
 # Native extensions
 
-When an app needs something ceangal does not offer, such as a sensor, a
+When an app needs something Almide UI does not offer, such as a sensor, a
 platform SDK or a Rust crate, write it in Rust and declare it as an
 Almide function. For the web build, provide the same function in
 JavaScript.
@@ -69,7 +69,7 @@ available:
 | | |
 |---|---|
 | `crate::sys::string(ptr, len) -> String` | read text the app passed |
-| `crate::sys::next_request_id()`, `begin_async()`, `finish_async(id, status, Some(body))` | answer later (from any thread). The app gets `(id, status, body)` in `on_result`, as with `ceangal.http` |
+| `crate::sys::next_request_id()`, `begin_async()`, `finish_async(id, status, Some(body))` | answer later (from any thread). The app gets `(id, status, body)` in `on_result`, as with `almide_ui.http` |
 | `crate::sys::post_result(id, status, body)` | a partial answer before the final one |
 
 A function that differs per platform uses `#[cfg(target_os = "ios")]`
@@ -93,7 +93,7 @@ export async function options({ base = new URL(".", import.meta.url).href } = {}
   return {
     wasm: `${base}services.wasm`,                       // <key>.wasm
     assets: Object.fromEntries(list.map((p) => [p, `${base}assets/${p}`])),
-    appId: "dev.almide.ceangal.services",
+    appId: "dev.almide.ui.services",
     extensions: [(host) => ({
       twice: {
         int: (n) => n * 2n,
@@ -112,7 +112,7 @@ and `host.deliver(id, status, bytes)` answers an asynchronous request
 
 ## Larger extensions
 
-The [playground](../../apps/playground/ceangal.toml) embeds the whole
+The [playground](../../apps/playground/almide-ui.toml) embeds the whole
 Almide compiler this way. A native module runs it in-process and links
 the user's program into a wasm interpreter (`[native] deps` names the
 compiler crate and wasmi). The web build has a worker that runs the

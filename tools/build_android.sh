@@ -5,8 +5,8 @@
 #   $APP_OUT/android/<key>.apk   a universal APK for emulators and sideloading
 #
 #   tools/build_android.sh [app] [abi…]      (default ABIs: arm64-v8a x86_64)
-# The app: `ceangal build android`, else the [app] argument (a directory or
-# apps/<name>), else $CEANGAL_APP.
+# The app: `almdui build android`, else the [app] argument (a directory or
+# apps/<name>), else $ALMIDE_UI_APP.
 #
 # Needs ANDROID_HOME (platforms;android-$ANDROID_API, build-tools, ndk), Rust
 # targets aarch64-linux-android / x86_64-linux-android, and a JDK (javac:
@@ -15,7 +15,7 @@
 # ANDROID_KEY_PASS); without it a debug key in out/android/ is used.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-case "${1:-}" in ""|arm64-v8a|x86_64) ;; *) export CEANGAL_APP="$1"; shift ;; esac
+case "${1:-}" in ""|arm64-v8a|x86_64) ;; *) export ALMIDE_UI_APP="$1"; shift ;; esac
 abis=("$@"); [ ${#abis[@]} -gt 0 ] || abis=(arm64-v8a x86_64)
 
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
@@ -61,7 +61,7 @@ for abi in "${abis[@]}"; do
   export RUSTC_BOOTSTRAP=1 CARGO_UNSTABLE_BUILD_STD=std,panic_abort
   mkdir -p "$work/lib/$abi"
   so="$work/lib/$abi/lib$app.so"
-  CEANGAL_BUILD_TAG="android-$abi" "$root/tools/build_native.sh" -o "$so" --cdylib --target "$triple"
+  ALMIDE_UI_BUILD_TAG="android-$abi" "$root/tools/build_native.sh" -o "$so" --cdylib --target "$triple"
   "$tc/llvm-strip" --strip-unneeded "$so"
 done
 
@@ -123,8 +123,8 @@ cat > "$work/AndroidManifest.xml" <<XML
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
-    <!-- the system file picker, for ceangal.file's open (NativeActivity cannot take its result) -->
-    <activity android:name="dev.ceangal.PickerActivity" android:exported="false"
+    <!-- the system file picker, for almide_ui.file's open (NativeActivity cannot take its result) -->
+    <activity android:name="dev.almide.ui.PickerActivity" android:exported="false"
         android:theme="@android:style/Theme.Translucent.NoTitleBar"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"/>
   </application>
@@ -145,8 +145,8 @@ assets="$work/assets"
 mkdir -p "$assets"
 app_copy_assets "$assets"
 
-# ── the framework's Java (ceangal/android) as the app's dex ──
-java_src="$root/ceangal/android"
+# ── the framework's Java (almide_ui/android) as the app's dex ──
+java_src="$root/almide_ui/android"
 mkdir -p "$work/classes" "$work/dex"
 javac --release 11 -nowarn -cp "$jar" -d "$work/classes" $(find "$java_src" -name '*.java')
 "$bt/d8" --release --min-api "$min_api" --lib "$jar" --output "$work/dex" $(find "$work/classes" -name '*.class')

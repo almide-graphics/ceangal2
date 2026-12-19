@@ -1,4 +1,4 @@
-//! An app's own Rust (ceangal.toml [native] dir): `crate::twice`. The web
+//! An app's own Rust (almide-ui.toml [native] dir): `crate::twice`. The web
 //! build gets the same function from web/boot.js.
 
 pub fn twice_int(n: i64) -> i64 { n * 2 }

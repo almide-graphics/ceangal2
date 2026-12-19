@@ -1,7 +1,7 @@
-// The Almide Playground, built on ceangal: one source for the web and every
+// The Almide Playground, built on almide_ui: one source for the web and every
 // native platform. State and actions live in state.almd, views in ui.almd.
 
-import ceangal
+import almide_ui
 import snaidhm
 import self.state as st
 import self.ui as ui
@@ -9,25 +9,25 @@ import self.ai as ai
 
 fn on_key(phase: Int, code: Int, mods: Int) -> Bool =
   if phase == 1 then false
-  else if code == 1 and ceangal.is_shortcut(mods) then { st.run(); true }     // Cmd/Ctrl+Enter
-  else if code == 26 and ceangal.is_shortcut(mods) then { st.share(); true } // Cmd/Ctrl+S: share link
+  else if code == 1 and almide_ui.is_shortcut(mods) then { st.run(); true }     // Cmd/Ctrl+Enter
+  else if code == 26 and almide_ui.is_shortcut(mods) then { st.share(); true } // Cmd/Ctrl+S: share link
   else if code == 5 and st.examples_open then { st.close_examples(); true }
   else if code == 5 and ai.busy() then { ai.stop(); true }
   else if code == 5 and st.running then { st.stop(); true }
   else false
 
-// One line every ceangal app carries (almide/almide#3281).
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+// One line every Almide UI app carries (almide/almide#3281).
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 
 effect fn main() -> Unit = {
   st.boot()!
   st.load_logos()!
   ai.ensure_loaded()!
-  ceangal.run(ceangal.app(ui.root)
-    |> ceangal.background(snaidhm.hex(0x0B1420))
-    |> ceangal.on_key((phase, code, mods) => on_key(phase, code, mods))
-    |> ceangal.on_frame((t) => { let more = st.tick(t)!; ai.tick()!; more })
-    |> ceangal.on_result((id, code, body) => if ai.on_result(id, code, body) then () else st.on_result(id, code, body)))
+  almide_ui.run(almide_ui.app(ui.root)
+    |> almide_ui.background(snaidhm.hex(0x0B1420))
+    |> almide_ui.on_key((phase, code, mods) => on_key(phase, code, mods))
+    |> almide_ui.on_frame((t) => { let more = st.tick(t)!; ai.tick()!; more })
+    |> almide_ui.on_result((id, code, body) => if ai.on_result(id, code, body) then () else st.on_result(id, code, body)))
 }

@@ -17,7 +17,7 @@
     <ul>
       <li>The Almide compiler itself compiles your code, and it runs in a sandbox on your computer</li>
       <li>Programs that print SVG, PPM or simple HTML show up in the Visual tab</li>
-      <li>Build GUI apps with the ceangal framework and use them inside the playground</li>
+      <li>Build GUI apps with the Almide UI framework and use them inside the playground</li>
       <li>Syntax highlighting, errors as you type, multiple files, light and dark themes</li>
       <li>Examples from Hello World to parsers and graphics</li>
       <li>Share a whole project in one link, or export it as a buildable project</li>
@@ -27,7 +27,7 @@
   <launchable type="desktop-id">io.github.almide.playground.desktop</launchable>
   <url type="homepage">https://github.com/almide/almide</url>
   <url type="bugtracker">https://github.com/almide/almide/issues</url>
-  <url type="vcs-browser">https://github.com/almide-graphics/ceangal2</url>
+  <url type="vcs-browser">https://github.com/almide/almide-ui</url>
   <categories>
     <category>Development</category>
     <category>IDE</category>
@@ -54,15 +54,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>Generative art in the Visual tab</caption>
-      <image>https://raw.githubusercontent.com/almide-graphics/ceangal2/main/store/playground/screenshots/linux/1-fireworks.png</image>
+      <image>https://raw.githubusercontent.com/almide/almide-ui/main/store/playground/screenshots/linux/1-fireworks.png</image>
     </screenshot>
     <screenshot>
       <caption>A Markdown converter and its output, in the light theme</caption>
-      <image>https://raw.githubusercontent.com/almide-graphics/ceangal2/main/store/playground/screenshots/linux/2-markdown.png</image>
+      <image>https://raw.githubusercontent.com/almide/almide-ui/main/store/playground/screenshots/linux/2-markdown.png</image>
     </screenshot>
     <screenshot>
       <caption>A GUI app written in the playground, running inside it</caption>
-      <image>https://raw.githubusercontent.com/almide-graphics/ceangal2/main/store/playground/screenshots/linux/3-todo-gui.png</image>
+      <image>https://raw.githubusercontent.com/almide/almide-ui/main/store/playground/screenshots/linux/3-todo-gui.png</image>
     </screenshot>
   </screenshots>
   <releases>

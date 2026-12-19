@@ -9,7 +9,7 @@ face), then subset:
   cjk.ttf                     Noto Sans JP   kana, CJK punctuation, fullwidth forms,
                                              every kanji in JIS X 0208 (cp932)
   arabic.ttf                  Noto Sans Arabic   Arabic, Persian / Urdu letters, presentation forms
-                                             (ceangal.text joins letters through them)
+                                             (almide_ui.text joins letters through them)
   hebrew.ttf                  Noto Sans Hebrew
   thai.ttf                    Noto Sans Thai
   emoji.ttf                   Noto Emoji     monochrome emoji: symbols in text presentation
@@ -18,7 +18,7 @@ face), then subset:
   devanagari.ttf / bengali.ttf / tamil.ttf / gurmukhi.ttf / gujarati.ttf / telugu.ttf /
   kannada.ttf / malayalam.ttf                Noto Sans for each script,
                                              with their OpenType layout (GSUB, GPOS, GDEF):
-                                             ceangal.indic shapes them
+                                             almide_ui.indic shapes them
 
 The UI faces also cover Greek and Cyrillic. Fallback fonts are loaded the
 first time a character needs them (lazily on the web).
@@ -113,7 +113,7 @@ def main():
         build(f("JetBrainsMono[wght].ttf"), o("mono.ttf"), {"wght": 400}, LATIN + MONO_EXTRA, keep_layout=False)
     if "cjk" in want:
         build(f("NotoSansJP[wght].ttf"), o("cjk.ttf"), {"wght": 400}, cjk_codepoints(), keep_layout=False)
-    # Arabic: its layout tables join the letters, form lam-alef and place marks (ceangal.arabic)
+    # Arabic: its layout tables join the letters, form lam-alef and place marks (almide_ui.arabic)
     if "arabic" in want:
         build(f("NotoSansArabic[wdth,wght].ttf"), o("arabic.ttf"), {"wght": 400, "wdth": 100}, ARABIC, all_features=True)
     if "hebrew" in want:

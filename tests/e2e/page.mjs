@@ -38,7 +38,7 @@ async function click(label) {
   for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 });
 }
 const key = async (k, code, vk, modifiers = 0) => { for (const type of ["keyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", { type, key: k, code, windowsVirtualKeyCode: vk, modifiers }); };
-const textOf = async () => ev(`[...document.querySelectorAll('[data-ceangal-a11y] [role=note]')].map((e) => e.getAttribute("aria-label"))`);
+const textOf = async () => ev(`[...document.querySelectorAll('[data-almide-ui-a11y] [role=note]')].map((e) => e.getAttribute("aria-label"))`);
 
 try {
   await step("the page boots on WebGPU", async () => {

@@ -1,10 +1,10 @@
-// Playground views. Everything is ceangal: header, file tabs, the editor,
+// Playground views. Everything is almide_ui: header, file tabs, the editor,
 // the output / visual / Rust / AST panel, examples menu and status bar.
 
-import ceangal
-import ceangal.view as v
-import ceangal.editor as ed
-import ceangal.text as text
+import almide_ui
+import almide_ui.view as v
+import almide_ui.editor as ed
+import almide_ui.text as text
 import snaidhm
 import math
 import self.state as st
@@ -68,7 +68,7 @@ let keep_toggle_examples = st.toggle_examples
 let keep_toggle_mobile_output = st.toggle_mobile_output
 let keep_show_code = st.show_code
 let keep_toggle_theme = st.toggle_theme
-let keep_pixel_scale = ceangal.pixel_scale
+let keep_pixel_scale = almide_ui.pixel_scale
 let keep_export_zip = st.export_zip
 let keep_gui_place = st.gui_place
 let keep_gui_event = st.gui_event
@@ -144,7 +144,7 @@ fn button(s: String, on: Bool, f: effect () -> Unit) -> v.View =
 // An icon from icons.almd, `size` logical px square, in colour `rgb`.
 fn icon(name: String, size: Float, rgb: Int) -> v.View =
   v.custom("icon-" + name, (x, y, w, h) => {
-    let k = ceangal.pixel_scale()
+    let k = almide_ui.pixel_scale()
     let px = int.from_saturating(size * k + 0.999)
     let tex = icons.texture(name, rgb, px)
     if tex != 0 then snaidhm.image(tex, (x + (w - size) / 2.0) * k, (y + (h - size) / 2.0) * k, size * k, size * k, 0.0, 1.0) else ()
@@ -210,7 +210,7 @@ fn run_button(big: Bool) -> v.View = {
 fn theme_button() -> v.View = {
   let light = st.is_light()
   v.custom("theme", (x, y, w, h) => {
-    let k = ceangal.pixel_scale()
+    let k = almide_ui.pixel_scale()
     let cx = (x + w / 2.0) * k
     let cy = (y + h / 2.0) * k
     let fg = c(pal.header_text)
@@ -277,7 +277,7 @@ fn mobile_bar() -> v.View = {
 // shown as delivered: the brand guideline forbids recolouring the shell.
 fn logo() -> v.View =
   v.custom("logo", (x, y, w, h) => {
-    let k = ceangal.pixel_scale()
+    let k = almide_ui.pixel_scale()
     let tex = st.logo_texture(not st.is_light())
     if tex != 0 then snaidhm.image(tex, x * k, y * k, w * k, h * k, 0.0, 1.0) else ()
   }) |> v.size(28.0, 28.0) |> v.role(13) |> v.label("Almide")
@@ -297,8 +297,8 @@ fn menu_item(text: String, hint: String, name: String, f: effect () -> Unit) -> 
     |> v.on_click(() => { st.close_menus(); f() }) |> v.role(11) |> v.label(name)
 
 fn menu_frame(body: v.View, under: String, w: Float, name: String) -> v.View = {
-  let r = ceangal.rect_of(under)
-  let vw = ceangal.viewport_width()
+  let r = almide_ui.rect_of(under)
+  let vw = almide_ui.viewport_width()
   let left = float.max(8.0, float.min(r.x + r.w - w, vw - w - 8.0))
   body |> v.w(w) |> v.py(6.0) |> v.px(4.0) |> v.bg(c(pal.raised)) |> v.rounded(10.0)
     |> v.border(1.0, c(pal.border)) |> v.shadow(22.0, 8.0, snaidhm.rgba(0.0, 0.0, 0.0, 0.4))
@@ -461,7 +461,7 @@ fn ai_panel(narrow: Bool, width: Float) -> v.View = {
   if narrow then
     panel |> v.rounded(14.0) |> v.border(1.0, c(pal.border)) |> v.clip()
       |> v.shadow(50.0, 18.0, snaidhm.rgba(0.0, 0.0, 0.0, 0.55))
-      |> v.absolute() |> v.left(8.0) |> v.right(8.0) |> v.bottom(8.0) |> v.h(ceangal.viewport_height() * 0.78)
+      |> v.absolute() |> v.left(8.0) |> v.right(8.0) |> v.bottom(8.0) |> v.h(almide_ui.viewport_height() * 0.78)
   else panel |> v.w(width) |> v.grow(0.0) |> v.clip()
 }
 
@@ -582,16 +582,16 @@ fn out_tab(i: Int, name: String) -> v.View = {
 // relative to the view) and its IME caret.
 fn gui_view() -> v.View =
   v.custom("gui", (x, y, w, h) => {
-    let k = ceangal.pixel_scale()
+    let k = almide_ui.pixel_scale()
     snaidhm.fill(x * k, y * k, w * k, h * k, 0.0, c(pal.panel))
     let tex = st.gui_place(x, y, w, h)
     if tex != 0 then snaidhm.image(tex, x * k, y * k, w * k, h * k, 0.0, 1.0) else ()
     let cx = st.gui_ime(0)
-    if cx >= 0.0 and ceangal.is_focused("gui") then ceangal.set_caret(x + cx, y + st.gui_ime(1), st.gui_ime(2), st.gui_ime(3)) else ()
+    if cx >= 0.0 and almide_ui.is_focused("gui") then almide_ui.set_caret(x + cx, y + st.gui_ime(1), st.gui_ime(2), st.gui_ime(3)) else ()
   })
     |> v.grow(1.0) |> v.role(13) |> v.label("Program window")
     |> v.text_input("gui")
-    |> v.on_pointer((p) => { if p.phase == 0 then ceangal.focus("gui") else (); st.gui_event(4, p.phase, p.id, p.x, p.y, float.from(p.buttons), float.from(p.mods)) })
+    |> v.on_pointer((p) => { if p.phase == 0 then almide_ui.focus("gui") else (); st.gui_event(4, p.phase, p.id, p.x, p.y, float.from(p.buttons), float.from(p.mods)) })
     |> v.on_wheel((x, y, dx, dy) => st.gui_event(5, 0, 1, x, y, dx, dy))
     |> v.on_key((phase, code, mods) => st.gui_event(6, phase, code, float.from(mods), 0.0, 0.0, 0.0))
     |> v.on_text((kind, s, cur) => st.gui_text(kind, s, cur))
@@ -604,7 +604,7 @@ fn picture_view() -> v.View = {
     label("Print an SVG document, a PPM image or simple HTML to see it here.", 13.0, pal.faint) |> v.padding(16.0)
   else v.custom("picture", (x, y, w, h) => {
     let tex = st.picture_texture()
-    let k = ceangal.pixel_scale()
+    let k = almide_ui.pixel_scale()
     let pw = float.from(p.w)
     let ph = float.from(p.h)
     let s = float.min((w - 24.0) / pw, (h - 24.0) / ph)
@@ -669,11 +669,11 @@ fn examples_menu(narrow: Bool) -> v.View = {
     }
   }
   // at most 70% of the screen tall, scrolling (wheel / finger) beyond that
-  v.col(rows) |> v.scroll_y("examples-menu") |> v.max_h(ceangal.viewport_height() * 0.7)
+  v.col(rows) |> v.scroll_y("examples-menu") |> v.max_h(almide_ui.viewport_height() * 0.7)
     |> v.w(260.0) |> v.py(6.0) |> v.bg(c(pal.raised)) |> v.rounded(8.0) |> v.role(6) |> v.label("Examples menu")
     |> v.border(1.0, c(pal.border)) |> v.shadow(22.0, 8.0, snaidhm.rgba(0.0, 0.0, 0.0, 0.4))
-    |> v.absolute() |> v.top(ceangal.rect_of("examples-button").y + ceangal.rect_of("examples-button").h + 6.0)
-    |> v.left(float.max(8.0, float.min(ceangal.rect_of("examples-button").x, ceangal.viewport_width() - 268.0))) |> v.clip()
+    |> v.absolute() |> v.top(almide_ui.rect_of("examples-button").y + almide_ui.rect_of("examples-button").h + 6.0)
+    |> v.left(float.max(8.0, float.min(almide_ui.rect_of("examples-button").x, almide_ui.viewport_width() - 268.0))) |> v.clip()
 }
 
 // ── Root ──
@@ -681,8 +681,8 @@ fn examples_menu(narrow: Bool) -> v.View = {
 pub fn root() -> v.View = {
   let light = st.is_light()
   pal = if light then light_pal() else dark_pal()
-  ceangal.set_background(c(pal.bg))
-  let vw = ceangal.viewport_width()
+  almide_ui.set_background(c(pal.bg))
+  let vw = almide_ui.viewport_width()
   let narrow = vw < 760.0
   st.set_code_layout(if narrow then 15.0 else 13.0, narrow)
   let ai_shown = ai.open and not st.embed
@@ -717,7 +717,7 @@ pub fn root() -> v.View = {
   if narrow or not header_shown then list.push(parts, tab_bar()) else ()
   list.push(parts, body |> v.grow(1.0))
   // phones: the status line gives way to the action bar
-  if ceangal.soft_keyboard() and ceangal.is_focused("editor") and not st.mobile_output then {
+  if almide_ui.soft_keyboard() and almide_ui.is_focused("editor") and not st.mobile_output then {
     // typing code: the key bar sits on the keyboard in place of the action bar
     list.push(parts, key_bar())
     if not narrow then list.push(parts, status_bar(narrow)) else ()

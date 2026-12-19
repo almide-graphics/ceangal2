@@ -1,12 +1,12 @@
-# ceangal2 host ABI (v1)
+# almdui host ABI (v1)
 
-One contract between an Almide program built on ceangal/snaidhm (the **guest**)
+One contract between an Almide program built on almide_ui/snaidhm (the **guest**)
 and whatever runs it (the **host**). Three hosts implement it:
 
 | Host | Guest form | Where |
 |---|---|---|
 | JS | wasm module, imports wired by `hosts/web/host.js` | browsers (playground itself, and user GUI programs in a Worker) |
-| Rust, direct | native code; `@extern(rust, "crate::<ns>", …)` resolve to `ceangal/native/*.rs`, `snaidhm/native/*.rs` | desktop / mobile builds of an app |
+| Rust, direct | native code; `@extern(rust, "crate::<ns>", …)` resolve to `almide_ui/native/*.rs`, `snaidhm/native/*.rs` | desktop / mobile builds of an app |
 | Rust, wasm shim | wasm module run by the embedded runtime; imports forward to the same Rust implementation | user GUI programs inside the native playground |
 
 Every binding is declared once in Almide with both spellings:
@@ -46,19 +46,19 @@ The guest's root module exports exactly one dispatcher; the boilerplate is a
 single line every app carries (wasm exports only root-module functions):
 
 ```almide
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 ```
 
-Natively the host calls `ceangal.dispatch` directly (the generated Rust name,
-aliased once in `ceangal/native/host.rs`), so the line is wasm-only in effect.
+Natively the host calls `almide_ui.dispatch` directly (the generated Rust name,
+aliased once in `almide_ui/native/host.rs`), so the line is wasm-only in effect.
 
 Startup: the host runs the program's `main` (wasm `_start`). `main` calls
-`ceangal.run(app)`, which stores the app record and calls `sys.run()`. A host
+`almide_ui.run(app)`, which stores the app record and calls `sys.run()`. A host
 that owns the event loop (native) never returns from `sys.run()`; the JS host
 returns immediately and drives the loop from `requestAnimationFrame` and DOM
-events, calling `ceangal_event`.
+events, calling `almide_ui_event`.
 
 | kind | event | a | b | x | y | z | w | result |
 |---|---|---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ until the dispatcher returns.
 
 ### 2.2 Keys and modifiers
 `mods` bits: `1 shift, 2 ctrl, 4 alt, 8 meta(cmd/win)`. `shortcut` (ctrl on
-Linux/Windows, meta on Apple) is resolved by ceangal, not the host.
+Linux/Windows, meta on Apple) is resolved by Almide UI, not the host.
 
 Key codes are layout-independent physical names for control keys; printable
 characters arrive as text events, not keys:
@@ -106,7 +106,7 @@ A **context** is one guest instance plus every handle it owns. The playground
 and each user GUI program run in separate contexts; destroying a context
 releases all of its GPU objects, timers and pending requests at once (this is
 how Stop works). On wasm the context is the instance. Natively the host sets
-the current context (thread-local) before calling `ceangal.dispatch`, and the
+the current context (thread-local) before calling `almide_ui.dispatch`, and the
 `@extern(rust)` functions act on it.
 
 ## 4. Imports
@@ -170,11 +170,11 @@ buffers (vertex shaders pull from storage buffers by `instance_index`).
 Committed and composing text arrives as event 7.
 
 ### 4.4 `a11y`
-Retained tree, rebuilt by ceangal after layout:
+Retained tree, rebuilt by Almide UI after layout:
 `a11y_begin()`, `a11y_node(id, parent, role, x, y, w, h, flags, label_ptr, label_len)`,
 `a11y_value(id, ptr, len)`, `a11y_commit(focus_id)`.
 `a11y_active() -> Int` is 1 while something consumes the tree (the web ARIA
-overlay always; native once an assistive technology connects); ceangal skips
+overlay always; native once an assistive technology connects); Almide UI skips
 building the tree while it is 0.
 Roles `1 window, 2 group, 3 button, 4 text, 5 text field, 6 list, 7 list item, 8 tab, 9 tab list, 10 heading, 11 link, 12 checkbox, 13 image, 14 code editor, 15 switch, 16 slider, 17 dialog, 18 radio button, 19 radio group, 20 progress bar, 21 combo box, 22 list box, 23 option, 24 menu, 25 menu item, 26 status (a polite live region), 27 alert (an assertive one), 28 tooltip`.
 Flags `1 focusable, 2 focused, 4 selected, 8 checked, 16 disabled, 32 opens a popup, 64 popup open`.
@@ -209,9 +209,9 @@ the compiler wasm in a Worker, the native host with the compiler crate.
 
 ## 5. User GUI programs inside the playground
 
-A user GUI program is a ceangal app the playground compiled: it imports the
-bundled `ceangal` / `snaidhm` packages (embedded in the compiler service at the
-playground's own commit) and exports `ceangal_event`, which is how the runner
+A user GUI program is a Almide UI app the playground compiled: it imports the
+bundled `almide_ui` / `snaidhm` packages (embedded in the compiler service at the
+playground's own commit) and exports `almide_ui_event`, which is how the runner
 tells it from a console program. It is a second context running this same ABI.
 
 * The playground reserves a rectangle (its Visual pane) and reports it every
@@ -231,5 +231,5 @@ tells it from a console program. It is a second context running this same ABI.
 ## 6. Versioning
 
 `sys.abi_version()` returns `1`. Additive changes keep the number; any change
-to an existing signature or enum value bumps it, and ceangal refuses to start
+to an existing signature or enum value bumps it, and Almide UI refuses to start
 on a mismatch with a visible message.

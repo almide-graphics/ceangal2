@@ -1,4 +1,4 @@
-// Checks `ceangal.toml` against what the CLI reads (docs/guide/ceangal-toml.md):
+// Checks `almide-ui.toml` against what the CLI reads (docs/guide/almide-ui-toml.md):
 // a key it does not know is a warning (with the nearest known one, since
 // it is usually a typo that would otherwise be ignored without a word); a
 // value of the wrong type or form, or a path that does not exist, is an

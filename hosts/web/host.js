@@ -1,4 +1,4 @@
-// ceangal2 web host — implements docs/abi.md for a wasm guest in a browser.
+// almdui web host — implements docs/abi.md for a wasm guest in a browser.
 //
 //   import { start } from "./host.js";
 //   const app = await start({ canvas, wasm: "app.wasm", assets: { "fonts/ui.ttf": url } });
@@ -22,7 +22,7 @@ export async function gpuDevice() {
 }
 
 export async function start(opts) {
-  const { canvas, wasm, assets = {}, headless = null, appId = "ceangal" } = opts;
+  const { canvas, wasm, assets = {}, headless = null, appId = "almide_ui" } = opts;
   const device = await gpuDevice();
   const host = new Host({ device, canvas, headless, appId, onError: opts.onError });
   host.extensions = opts.extensions || [];
@@ -369,13 +369,13 @@ export class Host {
       : await WebAssembly.instantiate(res, imports);
     this.instance = instance;
     this.memory = instance.exports.memory;
-    if (typeof instance.exports.ceangal_event !== "function") throw new Error("guest does not export ceangal_event (see docs/abi.md §2)");
+    if (typeof instance.exports.almide_ui_event !== "function") throw new Error("guest does not export almide_ui_event (see docs/abi.md §2)");
   }
 
   dispatch(kind, a = 0, b = 0, x = 0, y = 0, z = 0, w = 0) {
     if (this.dead) return 0;
     try {
-      return Number(this.instance.exports.ceangal_event(BigInt(kind), BigInt(a), BigInt(b), x, y, z, w));
+      return Number(this.instance.exports.almide_ui_event(BigInt(kind), BigInt(a), BigInt(b), x, y, z, w));
     } catch (e) {
       this.dead = true;
       if (e instanceof GuestExit) {

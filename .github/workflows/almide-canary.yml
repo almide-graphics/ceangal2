@@ -1,0 +1,58 @@
+name: almide-canary
+
+# Builds and tests the framework with the latest Almide release (or the one
+# given), so a release that breaks Almide UI is known before the pin in
+# .almide-version moves. A failure opens an issue, or comments on the open
+# one for that version. Linux only: it checks the compiler, not the hosts.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      almide_version:
+        description: "Almide release to try (x.y.z), or latest"
+        default: latest
+  repository_dispatch:
+    types: [almide-release]   # client_payload: { "version": "x.y.z" }
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: almide-canary
+  cancel-in-progress: true
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: almide-canary-${{ runner.os }}-${{ hashFiles('apps/playground/compiler/Cargo.lock') }}
+      - id: run
+        name: build and test with the Almide release
+        run: tools/almide_canary.sh "${{ inputs.almide_version || github.event.client_payload.version || 'latest' }}"
+      - name: report the failure in an issue
+        if: failure() && steps.run.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.run.outputs.version }}
+          FAILED: ${{ steps.run.outputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Almide $VERSION breaks the build"
+          body="$(printf 'tools/almide_canary.sh %s failed: %s\n\n%s\n\nPinned: %s' \
+            "$VERSION" "${FAILED:-see the log}" "$RUN_URL" "$(cat .almide-version)")"
+          n="$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"
+          else gh issue create --title "$title" --body "$body"; fi

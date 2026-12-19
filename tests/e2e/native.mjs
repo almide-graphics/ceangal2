@@ -1,6 +1,6 @@
 // The native playground, headless: each scenario runs the binary with a
-// script (ceangal/native/host.rs) and asserts on the accessibility tree it
-// leaves behind (CEANGAL_A11Y_DUMP) — the same labels the web E2E uses.
+// script (almide_ui/native/host.rs) and asserts on the accessibility tree it
+// leaves behind (ALMIDE_UI_A11Y_DUMP) — the same labels the web E2E uses.
 //   node tests/e2e/native.mjs [--bin out/native/playground] [--skip-fixtures]
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -28,10 +28,10 @@ function session(name, script, { launch = "", env = {} } = {}) {
   const png = join(out, `${name}.png`);
   const r = spawnSync(bin, [], {
     env: {
-      ...process.env, CEANGAL_HEADLESS: png, CEANGAL_SIZE: `${W}x${H}`, CEANGAL_SCRIPT: script, CEANGAL_LAUNCH: launch,
-      CEANGAL_ASSETS: [join(root, "apps/playground/assets"), join(root, "assets")].join(process.platform === "win32" ? ";" : ":"),
-      CEANGAL_DATA_DIR: join(work, "data"), CEANGAL_A11Y: "1", CEANGAL_A11Y_DUMP: dump, CEANGAL_RUN_LOG: runLog,
-      CEANGAL_DOWNLOADS: dl, ...env,
+      ...process.env, ALMIDE_UI_HEADLESS: png, ALMIDE_UI_SIZE: `${W}x${H}`, ALMIDE_UI_SCRIPT: script, ALMIDE_UI_LAUNCH: launch,
+      ALMIDE_UI_ASSETS: [join(root, "apps/playground/assets"), join(root, "assets")].join(process.platform === "win32" ? ";" : ":"),
+      ALMIDE_UI_DATA_DIR: join(work, "data"), ALMIDE_UI_A11Y: "1", ALMIDE_UI_A11Y_DUMP: dump, ALMIDE_UI_RUN_LOG: runLog,
+      ALMIDE_UI_DOWNLOADS: dl, ...env,
     },
     encoding: "utf8", timeout: 300000,
   });
@@ -126,7 +126,7 @@ step("user GUI: the Todo example is edited, runs as a window, takes input, stops
   assert(box, "no code editor");
   const edit = `click ${box.x + 4} ${box.y + 16}; ${Array(6).fill("key 13 0").join("; ")}; text ${EDIT_TODO}; frames 2`;
   const base = `wait; ${edit}; click ${at("Run")}; wait; frames 2`;
-  const first = session("native-gui-start", base, { launch, env: { CEANGAL_GUI_A11Y: gui } });
+  const first = session("native-gui-start", base, { launch, env: { ALMIDE_UI_GUI_A11Y: gui } });
   assert((find(first, "Code editor")?.value || "").includes(EDIT_TODO.trim()), "the edit is not in the editor");
   const win = find(first, "Program window");
   assert(win, `no program window: ${texts(first)}; output: ${(find(first, "Program output")?.value || "").slice(0, 600)}`);
@@ -134,10 +134,10 @@ step("user GUI: the Todo example is edited, runs as a window, takes input, stops
   assert(g().some((n) => n.label === "Edited") && g().some((n) => n.label === "2 tasks left"), `edited program: ${g().map((n) => n.label)}`);
   const field = g().find((n) => n.label === "New task");
   assert(field, "no New task field");
-  const s = session("native-gui", `${base}; click ${center(field)}; text 牛乳を買う; key 1 0; frames 2`, { launch, env: { CEANGAL_GUI_A11Y: gui } });
+  const s = session("native-gui", `${base}; click ${center(field)}; text 牛乳を買う; key 1 0; frames 2`, { launch, env: { ALMIDE_UI_GUI_A11Y: gui } });
   assert(g().some((n) => n.label === "牛乳を買う") && g().some((n) => n.label === "3 tasks left"), `program tree ${g().map((n) => n.label)}`);
   const item = g().find((n) => n.label === "牛乳を買う");
-  const t = session("native-gui-toggle", `${base}; click ${center(field)}; text 牛乳を買う; key 1 0; frames 2; click ${center(item)}; frames 2; click ${at("Run")}; wait`, { launch, env: { CEANGAL_GUI_A11Y: gui } });
+  const t = session("native-gui-toggle", `${base}; click ${center(field)}; text 牛乳を買う; key 1 0; frames 2; click ${center(item)}; frames 2; click ${at("Run")}; wait`, { launch, env: { ALMIDE_UI_GUI_A11Y: gui } });
   assert(g().some((n) => n.label === "2 tasks left"), "toggle");
   assert(texts(t).includes("Stopped") && !find(t, "Program window"), `after Stop: ${texts(t)}`);
   rmSync(work, { recursive: true, force: true });
@@ -181,7 +181,7 @@ step("AI: generate, repair once, against a mock provider (real HTTP)", () => {
     const promptAt = center(find(keyed, "Prompt") || (() => { throw new Error(`no Prompt: ${keyed.nodes.map((n) => n.label)}`); })());
     const sep = process.platform === "win32" ? ";" : ":";
     const s = session("native-ai", `wait; click ${at("AI assistant")}; frames 2; click ${keyAt}; text sk-ant-native; frames 2; click ${promptAt}; text say hi; key 1 0; wait; frames 2; wait; frames 2; wait`, {
-      env: { CEANGAL_ASSETS: [assets, join(root, "apps/playground/assets"), join(root, "assets")].join(sep) },
+      env: { ALMIDE_UI_ASSETS: [assets, join(root, "apps/playground/assets"), join(root, "assets")].join(sep) },
     });
     assert(texts(s).some((t) => t.startsWith("Repaired (1)")), `status: ${texts(s)}`);
     const calls = readFileSync(join(work, "calls.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l));

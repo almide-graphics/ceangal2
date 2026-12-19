@@ -46,14 +46,14 @@ for (const [device, d] of Object.entries(devices)) {
     const r = spawnSync(bin, [], {
       env: {
         ...process.env,
-        CEANGAL_HEADLESS: out,
-        CEANGAL_SIZE: `${d.w}x${d.h}`,
-        CEANGAL_SCALE: String(d.scale),
-        CEANGAL_DATA_DIR: data,
-        CEANGAL_LAUNCH: `https://play.almide.dev/${s.url}`,
+        ALMIDE_UI_HEADLESS: out,
+        ALMIDE_UI_SIZE: `${d.w}x${d.h}`,
+        ALMIDE_UI_SCALE: String(d.scale),
+        ALMIDE_UI_DATA_DIR: data,
+        ALMIDE_UI_LAUNCH: `https://play.almide.dev/${s.url}`,
         // compile + run, then let a GUI program draw a few frames
-        CEANGAL_SCRIPT: "wait 30000; wait 5000; frames 6",
-        CEANGAL_ASSETS: [join(root, "apps/playground/assets"), join(root, "assets")].join(sep),
+        ALMIDE_UI_SCRIPT: "wait 30000; wait 5000; frames 6",
+        ALMIDE_UI_ASSETS: [join(root, "apps/playground/assets"), join(root, "assets")].join(sep),
       },
       encoding: "utf8",
       timeout: 180000,

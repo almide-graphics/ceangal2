@@ -8,15 +8,15 @@ The guides are in [../guide](../guide/README.md).
 
 | module | | entries |
 |---|---|---|
-| [`ceangal`](ceangal.md) | the app: run, focus, keyboard, viewport, clipboard | 54 |
-| [`ceangal.view`](ceangal.view.md) | views and modifiers: text, col, row, styles, events, accessibility | 78 |
-| [`ceangal.widgets`](ceangal.widgets.md) | standard controls: buttons, checkboxes, switches, sliders, dialogs… | 36 |
-| [`ceangal.editor`](ceangal.editor.md) | a multi-line text editor view | 41 |
-| [`ceangal.storage`](ceangal.storage.md) | saved values and secrets | 6 |
-| [`ceangal.http`](ceangal.http.md) | HTTP requests | 6 |
-| [`ceangal.text`](ceangal.text.md) | fonts: shaping, measuring and drawing text | 34 |
-| [`ceangal.syntax`](ceangal.syntax.md) | Almide syntax highlighting | 5 |
-| [`ceangal.color`](ceangal.color.md) | colour strings, lighten / darken / mix, WCAG contrast | 21 |
+| [`almide_ui`](almide_ui.md) | the app: run, focus, keyboard, viewport, clipboard | 54 |
+| [`almide_ui.view`](almide_ui.view.md) | views and modifiers: text, col, row, styles, events, accessibility | 78 |
+| [`almide_ui.widgets`](almide_ui.widgets.md) | standard controls: buttons, checkboxes, switches, sliders, dialogs… | 36 |
+| [`almide_ui.editor`](almide_ui.editor.md) | a multi-line text editor view | 41 |
+| [`almide_ui.storage`](almide_ui.storage.md) | saved values and secrets | 6 |
+| [`almide_ui.http`](almide_ui.http.md) | HTTP requests | 6 |
+| [`almide_ui.text`](almide_ui.text.md) | fonts: shaping, measuring and drawing text | 34 |
+| [`almide_ui.syntax`](almide_ui.syntax.md) | Almide syntax highlighting | 5 |
+| [`almide_ui.color`](almide_ui.color.md) | colour strings, lighten / darken / mix, WCAG contrast | 21 |
 | [`snaidhm`](snaidhm.md) | the renderer: colours, frames, shapes, images | 20 |
 | [`snaidhm.vector`](snaidhm.vector.md) | vector paths: fill and stroke | 10 |
 | [`snaidhm.font`](snaidhm.font.md) | TrueType parsing and glyph rasterising | 11 |

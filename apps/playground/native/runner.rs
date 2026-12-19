@@ -5,7 +5,7 @@
 //! check / rust / ast / run compile on worker threads and answer through
 //! `sys::post_result`. A console program runs on its thread in fuel slices
 //! (Stop flips a flag that the next slice sees). A GUI program — one that
-//! exports `ceangal_event` — is handed to the UI thread, where guest.rs runs
+//! exports `almide_ui_event` — is handed to the UI thread, where guest.rs runs
 //! it as a window inside the Visual pane.
 
 #![allow(dead_code)]
@@ -49,13 +49,13 @@ fn error_body(phase: &str, error: &str) -> Vec<u8> {
 }
 
 /// stdout / stderr bytes of run `id`, posted line by line (100 / 101).
-/// Tests: `CEANGAL_RUN_LOG=<file>` also appends every run's raw stdout, and
+/// Tests: `ALMIDE_UI_RUN_LOG=<file>` also appends every run's raw stdout, and
 /// `<file>.end` gets each console run's final status and body; on Android
-/// (`debug.ceangal.run_log` = 1) both go to logcat, hex-encoded
+/// (`debug.almide_ui.run_log` = 1) both go to logcat, hex-encoded
 /// (`run-out <hex>`, `run-end <status> <hex>`), so the bytes survive.
 pub fn stream_out(id: i64, fd: i32, bytes: &[u8]) {
     if fd == 1 {
-        if let Ok(path) = std::env::var("CEANGAL_RUN_LOG") {
+        if let Ok(path) = std::env::var("ALMIDE_UI_RUN_LOG") {
             use std::io::Write;
             if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) { let _ = f.write_all(bytes); }
         }
@@ -77,7 +77,7 @@ fn hex(b: &[u8]) -> String { b.iter().map(|x| format!("{x:02x}")).collect() }
 
 /// Tests: a console run's end (see stream_out).
 fn log_end(status: i64, body: &[u8]) {
-    if let Ok(path) = std::env::var("CEANGAL_RUN_LOG") {
+    if let Ok(path) = std::env::var("ALMIDE_UI_RUN_LOG") {
         let _ = std::fs::write(format!("{path}.end"), format!("{status} {}", String::from_utf8_lossy(body)));
     }
     if cfg!(target_os = "android") && crate::sys::test_flag("RUN_LOG") {
@@ -149,7 +149,7 @@ impl WasiHost for ConsoleData { fn wasi(&mut self) -> &mut WasiCtx { &mut self.w
 
 fn is_gui(wasm: &[u8]) -> bool {
     let engine = Engine::default();
-    Module::new(&engine, wasm).map(|m| m.exports().any(|e| e.name() == "ceangal_event")).unwrap_or(false)
+    Module::new(&engine, wasm).map(|m| m.exports().any(|e| e.name() == "almide_ui_event")).unwrap_or(false)
 }
 
 fn run_console(id: i64, wasm: &[u8], files: &HashMap<String, String>, stop: &AtomicBool, compile_ms: f64) -> (i64, Vec<u8>) {
@@ -268,10 +268,10 @@ fn end_session(id: i64, end: End) {
 }
 
 /// For tests: the program's accessibility labels and rects, one per line.
-/// Android (`debug.ceangal.gui_a11y` = 1): logged to logcat between
+/// Android (`debug.almide_ui.gui_a11y` = 1): logged to logcat between
 /// `gui-a11y-begin` / `gui-a11y-end` when it changes.
 fn dump_a11y(sess: &Session) {
-    let to_file = std::env::var("CEANGAL_GUI_A11Y").ok();
+    let to_file = std::env::var("ALMIDE_UI_GUI_A11Y").ok();
     let to_log = cfg!(target_os = "android") && crate::sys::test_flag("GUI_A11Y");
     if to_file.is_none() && !to_log { return }
     let text: String = sess.a11y().iter().map(|n| format!("{}\t{:.0}\t{:.0}\t{:.0}\t{:.0}\n", n.label, n.rect.0, n.rect.1, n.rect.2, n.rect.3)).collect();

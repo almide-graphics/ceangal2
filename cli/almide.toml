@@ -1,7 +1,15 @@
 [package]
-name = "ceangal"
+name = "almdui"
 version = "0.2.0"
 
 [native-deps]
 toml = "0.8"
 serde_json = "1"
+
+# The CLI makes and builds apps wherever it is pointed, so the places it
+# reads and writes are the user's: every path.
+[permissions]
+allow = ["FS.read", "FS.write", "IO.stdout", "IO.stderr", "Env.read", "Abort"]
+native = ["."]
+fs = { read = ["*"], write = ["*"] }
+env = ["ALMIDE_UI_SDK", "HOME", "USERPROFILE"]

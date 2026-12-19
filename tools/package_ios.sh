@@ -5,8 +5,8 @@
 # manifest. Xcode signs, archives and exports.
 #
 #   tools/package_ios.sh [app] [sim|archive|e2e|shots|all]     (default: all)
-# The app: `ceangal build ios`, else [app] (a directory or apps/<name>), else
-# $CEANGAL_APP. Output in $APP_OUT/ios/<key>:
+# The app: `almdui build ios`, else [app] (a directory or apps/<name>), else
+# $ALMIDE_UI_APP. Output in $APP_OUT/ios/<key>:
 #     <Name>.xcodeproj
 #     sim:     build/sim/<key>.app       (simulator build)
 #     archive: <key>.xcarchive           (device, Release)
@@ -25,7 +25,7 @@
 # upload.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-case "${1:-}" in ""|sim|archive|e2e|all) ;; *) export CEANGAL_APP="$1"; shift ;; esac
+case "${1:-}" in ""|sim|archive|e2e|all) ;; *) export ALMIDE_UI_APP="$1"; shift ;; esac
 what="${1:-all}"
 source "$root/tools/app_env.sh"
 app="$APP_KEY"
@@ -50,7 +50,7 @@ build() { # triple → $out/bin/<sdk>/<app>   (IOS_REUSE_BIN=1: keep a built one
   local triple="$1" sdk="$2" bin="$out/bin/$2/$app"
   [ "${IOS_REUSE_BIN:-0}" = 1 ] && [ -f "$bin" ] && return
   mkdir -p "$out/bin/$sdk"
-  CEANGAL_BUILD_TAG="ios-$sdk" "$root/tools/build_native.sh" -o "$bin" --target "$triple"
+  ALMIDE_UI_BUILD_TAG="ios-$sdk" "$root/tools/build_native.sh" -o "$bin" --target "$triple"
 }
 case "$what" in sim|e2e|all) build aarch64-apple-ios-sim iphonesimulator ;; esac
 case "$what" in archive|all) build aarch64-apple-ios iphoneos ;; esac
@@ -186,7 +186,7 @@ if [ "$what" = e2e ] || [ "$what" = shots ]; then
   model="${IOS_SIM:-iPhone 17}"
   # an older Xcode: its newest iPhone
   xcrun simctl list devicetypes | grep -q "^$model (" || model="$(xcrun simctl list devicetypes | grep -E '^iPhone [0-9]+ \(' | sed 's/ (.*//' | sort -t' ' -k2 -n | tail -1)"
-  sim="ceangal-e2e $model"
+  sim="almdui-e2e $model"
   udid="$(xcrun simctl list devices -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for v in d.values() for x in v if x['name']==sys.argv[1] and x['isAvailable']), ''))" "$sim")"
   if [ -z "$udid" ]; then
     runtime="$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(r[-1]['identifier'])")"

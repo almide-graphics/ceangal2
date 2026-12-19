@@ -3,8 +3,8 @@
 #
 #   pwsh tools/package_msix.ps1 [-Exe <built exe>] [-Wack]
 #   → $APP_OUT/msix/<key>.msix (+ wack-report.xml with -Wack)
-# The app's settings come from the environment (`ceangal build windows`
-# sets them); run on its own, it asks the CLI for $CEANGAL_APP's
+# The app's settings come from the environment (`almdui build windows`
+# sets them); run on its own, it asks the CLI for $ALMIDE_UI_APP's
 # (default apps/playground).
 #
 # Signing: MSIX_PFX (path) + MSIX_PFX_PASS from secrets, with MSIX_PUBLISHER
@@ -20,12 +20,12 @@ $root = Resolve-Path "$PSScriptRoot/.."
 Set-Location $root
 
 if (-not $env:APP_DIR) {
-  $appDir = if ($env:CEANGAL_APP) { $env:CEANGAL_APP } else { "apps/playground" }
+  $appDir = if ($env:ALMIDE_UI_APP) { $env:ALMIDE_UI_APP } else { "apps/playground" }
   # Git's bash (System32\bash.exe would be WSL's)
   $bash = Join-Path $env:ProgramFiles "Git\bin\bash.exe"
   if (-not (Test-Path $bash)) { $bash = "bash" }
-  (& $bash tools/ceangal env --pwsh --app $appDir) -join "`n" | Invoke-Expression
-  if ($LASTEXITCODE -ne 0) { throw "ceangal env failed" }
+  (& $bash tools/almdui env --pwsh --app $appDir) -join "`n" | Invoke-Expression
+  if ($LASTEXITCODE -ne 0) { throw "almdui env failed" }
 }
 $key = $env:APP_KEY
 if (-not $Exe) { $Exe = "$env:APP_OUT/native/$key.exe" }

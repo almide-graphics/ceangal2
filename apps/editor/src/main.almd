@@ -1,9 +1,9 @@
 // Editor demo: the code editor widget on its own, plus a text field.
 // F5 loads a 10,000-line document (used by the M1 performance test).
 
-import ceangal
-import ceangal.view as v
-import ceangal.editor as ed
+import almide_ui
+import almide_ui.view as v
+import almide_ui.editor as ed
 import snaidhm
 
 let SAMPLE = r"""
@@ -49,11 +49,11 @@ fn view() -> v.View =
 fn on_key(phase: Int, code: Int, mods: Int) -> Bool =
   if phase == 0 and code == 44 then { doc = ed.set_text(doc, big_doc()); true } else false
 
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 
 effect fn main() -> Unit = {
-  ceangal.focus("main")
-  ceangal.run(ceangal.app(view) |> ceangal.background(snaidhm.hex(0x1A1B26)) |> ceangal.on_key((phase, code, mods) => on_key(phase, code, mods)))
+  almide_ui.focus("main")
+  almide_ui.run(almide_ui.app(view) |> almide_ui.background(snaidhm.hex(0x1A1B26)) |> almide_ui.on_key((phase, code, mods) => on_key(phase, code, mods)))
 }

@@ -1,4 +1,4 @@
-// `ceangal.toml`: an app's identity and build settings (docs/adr/0006).
+// `almide-ui.toml`: an app's identity and build settings (docs/adr/0006).
 // Paths in the file are relative to the app's directory; here they come
 // out absolute.
 
@@ -119,15 +119,15 @@ pub fn key_of(id: String, given: String) -> String =
   }
 
 pub effect fn load(dir: String) -> Result[App, String] = {
-  let file = dir + "/ceangal.toml"
-  if not fs.exists(file) then err("no ceangal.toml in " + dir)
+  let file = dir + "/almide-ui.toml"
+  if not fs.exists(file) then err("no almide-ui.toml in " + dir)
   else {
     let text = fs.read_text(file)!
     let v = json.parse(sh.toml_json(text))!
     let id = str(v, ["app", "id"], "")
     let bad = str(v, ["__error"], "")
     let (problems, warnings) = if bad == "" then check.problems(v, dir)! else ([], [])
-    for w in warnings { sh.warn("ceangal.toml: " + w) }
+    for w in warnings { sh.warn("almide-ui.toml: " + w) }
     if bad != "" then err(file + ": " + bad)
     else if id == "" then err(file + ": [app] id is required (reverse-DNS, e.g. dev.example.todo)")
     else if not list.is_empty(problems) then err(file + ":\n  " + list.join(problems, "\n  "))

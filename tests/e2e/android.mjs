@@ -1,6 +1,6 @@
 // Android E2E on an emulator or device: installs out/android/<app>.apk, drives
 // it with `adb shell input` and reads what it shows from the a11y tree the app
-// logs when `debug.ceangal.a11y` is 1 (ceangal/native/a11y.rs).
+// logs when `debug.almide_ui.a11y` is 1 (almide_ui/native/a11y.rs).
 //
 //   node tests/e2e/android.mjs [todo|playground]…   (default: both that exist)
 //
@@ -53,7 +53,7 @@ const pid = () => { try { return adb("shell", "pidof", pkgNow).trim().split(/\s+
 const logcat = (...tags) => { const p = pid(); return p ? adb("logcat", "-d", "-v", "raw", `--pid=${p}`, "-s", ...tags) : ""; };
 
 function tree() {
-  const lines = logcat("ceangal:I").split("\n").map((l) => l.replace(/\r$/, ""));
+  const lines = logcat("almide_ui:I").split("\n").map((l) => l.replace(/\r$/, ""));
   const end = lines.lastIndexOf("a11y-end");
   if (end < 0) return null;
   let begin = end;
@@ -68,7 +68,7 @@ function tree() {
 }
 
 function panics() {
-  return logcat("ceangal:I", "RustPanic:E").split("\n").filter((l) => /panic/i.test(l));
+  return logcat("almide_ui:I", "RustPanic:E").split("\n").filter((l) => /panic/i.test(l));
 }
 
 /** Wait until `pred(tree)` holds; returns that tree. */
@@ -87,7 +87,7 @@ async function until(pred, what, ms = 20000) {
 
 /** The user program's tree (labels + rects relative to its window). */
 function guiTree() {
-  const lines = logcat("ceangal:I").split("\n").map((l) => l.replace(/\r$/, ""));
+  const lines = logcat("almide_ui:I").split("\n").map((l) => l.replace(/\r$/, ""));
   const end = lines.lastIndexOf("gui-a11y-end");
   if (end < 0) return [];
   let begin = end;
@@ -179,9 +179,9 @@ adb("shell", "settings", "put", "secure", "stylus_handwriting_enabled", "0");
 // the on-screen keyboard even with a hardware one attached (CI's emulator has
 // one: Gboard then shows only a strip, and the app sees no keyboard)
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1");
-adb("shell", "setprop", "debug.ceangal.a11y", "1");
-adb("shell", "setprop", "debug.ceangal.gui_a11y", "1");
-adb("shell", "setprop", "debug.ceangal.run_log", "1");
+adb("shell", "setprop", "debug.almide_ui.a11y", "1");
+adb("shell", "setprop", "debug.almide_ui.gui_a11y", "1");
+adb("shell", "setprop", "debug.almide_ui.run_log", "1");
 // A fresh emulator image may still count as "in setup": then Home is
 // skipped and the background / foreground step never leaves the app.
 adb("shell", "settings", "put", "secure", "user_setup_complete", "1");
@@ -270,7 +270,7 @@ for (const app of apps) {
       }
       shot("playground-examples");
       await tap(tree(), "Todo app");
-      await until((t) => (node(t, "Code editor")?.value || "").includes("ceangal"), "the Todo example in the editor");
+      await until((t) => (node(t, "Code editor")?.value || "").includes("almide_ui"), "the Todo example in the editor");
     });
 
     await step("playground: the Todo example is edited with the key bar, runs as a window and takes taps", async () => {
@@ -290,7 +290,7 @@ for (const app of apps) {
           const ime = adb("shell", "dumpsys", "input_method").split("\n").filter((l) => /mInputShown|mCurMethodId|mShowRequested/.test(l)).map((l) => l.trim()).join(" ");
           const tracker = adb("logcat", "-d", "-s", "ImeTracker:I", "InputMethodManagerService:*").split("\n").slice(-8).join("\n       ");
           // and what the app saw: its insets and keyboard requests
-          const app = adb("logcat", "-d", "-s", "ceangal:I").split("\n").filter((l) => /insets|ime request/.test(l)).slice(-8).join("\n       ");
+          const app = adb("logcat", "-d", "-s", "almide_ui:I").split("\n").filter((l) => /insets|ime request/.test(l)).slice(-8).join("\n       ");
           console.log(`     (no keyboard yet: ${ime})\n       ${tracker}\n       app:\n       ${app}`);
           if (attempt >= 2) throw e;
           console.log("     (tapping the editor again)");
@@ -328,7 +328,7 @@ for (const app of apps) {
         const t0 = Date.now();
         let end = null, lines = [];
         while (Date.now() - t0 < 90000) {
-          lines = logcat("ceangal:I").split("\n").map((l) => l.replace(/\r$/, ""));
+          lines = logcat("almide_ui:I").split("\n").map((l) => l.replace(/\r$/, ""));
           end = lines.find((l) => l.startsWith("run-end "));
           if (end) break;
           const pn = panics();
@@ -348,8 +348,8 @@ for (const app of apps) {
   }
 }
 
-adb("shell", "setprop", "debug.ceangal.a11y", "0");
-adb("shell", "setprop", "debug.ceangal.gui_a11y", "0");
-adb("shell", "setprop", "debug.ceangal.run_log", "0");
+adb("shell", "setprop", "debug.almide_ui.a11y", "0");
+adb("shell", "setprop", "debug.almide_ui.gui_a11y", "0");
+adb("shell", "setprop", "debug.almide_ui.run_log", "0");
 console.log(failed ? `${failed} failed` : "all passed");
 process.exit(failed ? 1 : 0);

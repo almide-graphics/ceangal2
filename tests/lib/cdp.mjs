@@ -24,7 +24,7 @@ function chromePath() {
 }
 
 export async function launch({ port = 9300 + Math.floor(Math.random() * 500), width = 1200, height = 900 } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), "ceangal-cdp-"));
+  const profile = mkdtempSync(join(tmpdir(), "almide_ui-cdp-"));
   const args = [
     "--headless=new",
     `--remote-debugging-port=${port}`,

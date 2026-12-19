@@ -8,9 +8,9 @@
 #   tools/export_rust_project.sh [out-dir]     (default: $APP_OUT/rust-project)
 #
 # Layout: app/ (the crate), the framework's sources as in its repository
-# (ceangal/src, snaidhm/src), and each path crate where it sits relative to
+# (almide_ui/src, snaidhm/src), and each path crate where it sits relative to
 # the framework (sdk/…) or to the app (appdir/…), so build scripts that
-# reach their neighbours (the playground's compiler embeds ../../../ceangal)
+# reach their neighbours (the playground's compiler embeds ../../../almide_ui)
 # still find them.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,7 +22,7 @@ rm -rf "$tmp" "$dst"; mkdir -p "$tmp" "$dst"
 
 # Build once in a private project dir, so the generated project is ours alone.
 gen="$tmp/almide-run"
-ALMIDE_RUN_PROJECT_DIR="$gen" TMPDIR="$tmp" CEANGAL_BUILD_TAG=export "$root/tools/build_native.sh" -o "$tmp/$APP_KEY"
+ALMIDE_RUN_PROJECT_DIR="$gen" TMPDIR="$tmp" ALMIDE_UI_BUILD_TAG=export "$root/tools/build_native.sh" -o "$tmp/$APP_KEY"
 [ -f "$gen/Cargo.lock" ] || { echo "no generated project in $gen" >&2; exit 1; }
 
 # the generated crate: its sources (main.rs and the per-module files beside
@@ -34,14 +34,14 @@ cp -R "$gen/src/." "$dst/app/src/"
 for d in "$gen"/*/; do
   [ -f "$d/Cargo.toml" ] && cp -R "$d" "$dst/app/"
 done
-for d in "$root/ceangal/native" "$root/snaidhm/native" ${APP_NATIVE_DIR:+"$APP_NATIVE_DIR"}; do
+for d in "$root/almide_ui/native" "$root/snaidhm/native" ${APP_NATIVE_DIR:+"$APP_NATIVE_DIR"}; do
   for f in "$d"/*; do
     [ -e "$f" ] || continue
     cp -R "$f" "$dst/app/src/"
   done
 done
-mkdir -p "$dst/sdk/ceangal" "$dst/sdk/snaidhm"
-cp -R "$root/ceangal/src" "$dst/sdk/ceangal/src"
+mkdir -p "$dst/sdk/almide_ui" "$dst/sdk/snaidhm"
+cp -R "$root/almide_ui/src" "$dst/sdk/almide_ui/src"
 cp -R "$root/snaidhm/src" "$dst/sdk/snaidhm/src"
 
 # path crates: copied next to their neighbours, the manifest made relative

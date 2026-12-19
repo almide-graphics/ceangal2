@@ -30,7 +30,7 @@ for (const arg of process.argv.slice(2)) {
     await page.send("Page.navigate", { url: `${server.url}/index.html` });
     let ms = null;
     while (Date.now() - t0 < 30000) {
-      const n = await page.eval(`document.querySelectorAll("[data-ceangal-a11y] [aria-label]").length`).catch(() => 0);
+      const n = await page.eval(`document.querySelectorAll("[data-almide-ui-a11y] [aria-label]").length`).catch(() => 0);
       if (n > 0) { ms = Date.now() - t0; break; }
       await sleep(10);
     }

@@ -1,8 +1,8 @@
 // M0 demo: cards, borders, shadows, clipping and a click toggling state.
-// The same source runs in the browser (hosts/web) and natively (ceangal/native).
+// The same source runs in the browser (hosts/web) and natively (almide_ui/native).
 
-import ceangal
-import ceangal.view as v
+import almide_ui
+import almide_ui.view as v
 import snaidhm
 
 var selected = 1
@@ -27,7 +27,7 @@ fn view() -> v.View =
   v.col([
     v.row([
       v.empty() |> v.size(36.0, 36.0) |> v.rounded(18.0) |> v.bg(snaidhm.hex(0x0F172A)),
-      v.text("ceangal2") |> v.font(22.0) |> v.bold() |> v.color(snaidhm.hex(0x0F172A)),
+      v.text("Almide UI") |> v.font(22.0) |> v.bold() |> v.color(snaidhm.hex(0x0F172A)),
       v.spacer(),
       v.text("Run ▶") |> v.font(14.0) |> v.bold() |> v.color(snaidhm.hex(0xFFFFFF))
         |> v.px(16.0) |> v.py(8.0) |> v.rounded(16.0) |> v.bg(snaidhm.hex(0x10B981)),
@@ -41,11 +41,11 @@ fn view() -> v.View =
     ]) |> v.h(100.0) |> v.clip() |> v.rounded(12.0),
   ]) |> v.gap(24.0) |> v.padding(32.0)
 
-// The one line every ceangal app carries: wasm exports only root-module
+// The one line every Almide UI app carries: wasm exports only root-module
 // functions (almide/almide#3281), so the dispatcher is re-exported here.
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 
 effect fn main() -> Unit =
-  ceangal.run(ceangal.app(view) |> ceangal.background(snaidhm.hex(0xF1F5F9)))
+  almide_ui.run(almide_ui.app(view) |> almide_ui.background(snaidhm.hex(0xF1F5F9)))

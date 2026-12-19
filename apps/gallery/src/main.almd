@@ -1,11 +1,11 @@
-// Gallery: every ceangal.widgets control, wired to state, in light and
+// Gallery: every almide_ui.widgets control, wired to state, in light and
 // dark. Each action writes what happened to the status line, which the
 // web test reads.
 
-import ceangal
-import ceangal.view as v
-import ceangal.widgets as w
-import ceangal.editor as ed
+import almide_ui
+import almide_ui.view as v
+import almide_ui.widgets as w
+import almide_ui.editor as ed
 
 var dark = true
 var status = "ready"
@@ -77,7 +77,7 @@ fn controls(th: w.Theme) -> v.View =
         w.tooltip(th, "Asks before deleting everything", w.danger_button(th, "Delete", () => open_dialog())),
         w.text_button(th, "Learn more", () => say("learn")),
         w.button_enabled(th, "Unavailable", false, () => say("should not happen")),
-        w.secondary_button(th, "Notify", () => ceangal.toast("Saved to drafts")),
+        w.secondary_button(th, "Notify", () => almide_ui.toast("Saved to drafts")),
       ]) |> v.gap(10.0),
     ]),
     w.card(th, [
@@ -136,8 +136,8 @@ fn languages(th: w.Theme) -> v.View =
     w.body(th, "Body text wraps onto as many lines as the width needs, breaking after spaces and hyphens, never inside a word that fits."),
     w.body(th, "日本語の段落は空白がなくても文字の間で折り返され、句読点は行頭に来ません。"),
     // the system's display preferences, as the runtime sees them
-    w.caption(th, "Text size " + int.to_string(int.from_saturating(float.round(ceangal.font_scale() * 100.0))) + "%"
-      + (if ceangal.reduce_motion() then " · less motion" else "") + (if ceangal.high_contrast() then " · more contrast" else "")),
+    w.caption(th, "Text size " + int.to_string(int.from_saturating(float.round(almide_ui.font_scale() * 100.0))) + "%"
+      + (if almide_ui.reduce_motion() then " · less motion" else "") + (if almide_ui.high_contrast() then " · more contrast" else "")),
   ])
 
 fn list_card(th: w.Theme) -> v.View =
@@ -159,8 +159,8 @@ fn view() -> v.View = {
   else base
 }
 
-@export(wasm, "ceangal_event")
-effect fn ceangal_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  ceangal.dispatch(kind, a, b, x, y, z, w)!
+@export(wasm, "almide_ui_event")
+effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
+  almide_ui.dispatch(kind, a, b, x, y, z, w)!
 
-effect fn main() -> Unit = ceangal.run(ceangal.app(view))
+effect fn main() -> Unit = almide_ui.run(almide_ui.app(view))

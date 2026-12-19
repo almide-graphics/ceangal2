@@ -44,7 +44,7 @@ NAMESPACES = {
         ("release", [("handle", I)], U),
         ("external_texture", [("context_id", I)], I),
     ]),
-    "sys": ("ceangal/src/host/sys.almd", "crate::sys", [
+    "sys": ("almide_ui/src/host/sys.almd", "crate::sys", [
         ("abi_version", [], I),
         ("run", [], U),
         ("request_frame", [], U),
@@ -64,22 +64,22 @@ NAMESPACES = {
         ("launch_read", [("ptr", I), ("len", I)], I),
         ("set_location", [("ptr", I), ("len", I)], U),
     ]),
-    "text_input": ("ceangal/src/host/text_input.almd", "crate::text_input", [
+    "text_input": ("almide_ui/src/host/text_input.almd", "crate::text_input", [
         ("ime_begin", [("x", F), ("y", F), ("w", F), ("h", F)], U),
         ("ime_update", [("x", F), ("y", F), ("w", F), ("h", F)], U),
         ("ime_end", [], U),
     ]),
-    "a11y": ("ceangal/src/host/a11y.almd", "crate::a11y", [
+    "a11y": ("almide_ui/src/host/a11y.almd", "crate::a11y", [
         ("a11y_active", [], I),
         ("a11y_begin", [], U),
         ("a11y_node", [("id", I), ("parent", I), ("role", I), ("x", F), ("y", F), ("w", F), ("h", F), ("flags", I), ("label_ptr", I), ("label_len", I)], U),
         ("a11y_value", [("id", I), ("ptr", I), ("len", I)], U),
         ("a11y_commit", [("focus_id", I)], U),
     ]),
-    "clipboard": ("ceangal/src/host/clipboard.almd", "crate::clipboard", [
+    "clipboard": ("almide_ui/src/host/clipboard.almd", "crate::clipboard", [
         ("clipboard_write", [("ptr", I), ("len", I)], U),
     ]),
-    "storage": ("ceangal/src/host/storage.almd", "crate::storage", [
+    "storage": ("almide_ui/src/host/storage.almd", "crate::storage", [
         ("storage_len", [("key_ptr", I), ("key_len", I)], I),
         ("storage_read", [("key_ptr", I), ("key_len", I), ("dst_ptr", I), ("dst_len", I)], I),
         ("storage_write", [("key_ptr", I), ("key_len", I), ("ptr", I), ("len", I)], U),
@@ -89,7 +89,7 @@ NAMESPACES = {
         ("secret_write", [("key_ptr", I), ("key_len", I), ("ptr", I), ("len", I)], U),
         ("secret_remove", [("key_ptr", I), ("key_len", I)], U),
     ]),
-    "net": ("ceangal/src/host/net.almd", "crate::net", [
+    "net": ("almide_ui/src/host/net.almd", "crate::net", [
         ("http_begin", [("method_ptr", I), ("method_len", I), ("url_ptr", I), ("url_len", I)], I),
         ("http_header", [("id", I), ("name_ptr", I), ("name_len", I), ("value_ptr", I), ("value_len", I)], U),
         ("http_send", [("id", I), ("body_ptr", I), ("body_len", I)], U),
@@ -112,7 +112,7 @@ NAMESPACES = {
         ("runner_gui_text", [("kind", I), ("ptr", I), ("len", I), ("cursor", I)], I),
         ("runner_gui_ime", [("i", I)], F),
     ]),
-    "file": ("ceangal/src/host/file.almd", "crate::file", [
+    "file": ("almide_ui/src/host/file.almd", "crate::file", [
         ("file_open", [("kind", I)], I),
         ("file_save", [("name_ptr", I), ("name_len", I), ("ptr", I), ("len", I)], I),
     ]),
