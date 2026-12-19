@@ -1,4 +1,4 @@
-import almide_ui
+import almide_ui.runtime as almide_ui
 import almide_ui.view as v
 import almide_ui.editor
 import snaidhm
@@ -51,7 +51,7 @@ let DIM = snaidhm.hex(0x8A90A8)
 let CARD = snaidhm.hex(0x242838)
 let ACCENT = snaidhm.hex(0x7AA2F7)
 
-fn item(t: Todo) -> v.View = {
+fn item(t: Todo) -> v.ViewNode = {
   let id = t.id
   v.row([
     v.empty() |> v.size(18.0, 18.0) |> v.rounded(9.0)
@@ -64,8 +64,8 @@ fn item(t: Todo) -> v.View = {
     |> v.on_click(() => toggle(id)) |> v.role(12) |> v.label(t.title)
 }
 
-fn view() -> v.View = {
-  var rows: List[v.View] = [
+fn view() -> v.ViewNode = {
+  var rows: List[v.ViewNode] = [
     v.text("Todo") |> v.font(28.0) |> v.bold() |> v.color(INK),
     editor.field("new", () => field, (e) => set_field(e), editor.dark_theme())
       |> v.h(40.0) |> v.rounded(8.0) |> v.bg(CARD) |> v.clip() |> v.label("New task")

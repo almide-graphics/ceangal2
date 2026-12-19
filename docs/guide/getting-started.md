@@ -64,37 +64,28 @@ itself, and a build error shows on the page until you fix it.
 `src/main.almd`:
 
 ```almide
-import almide_ui
-import almide_ui.view as v
-import almide_ui.widgets as w
+import almide_ui as ui
 
 var count = 0
 
 fn bump() -> Unit = { count = count + 1 }
 
-fn view() -> v.View = {
-  // light or dark, as the system is (and it follows when that changes)
-  let th = w.system()
-  almide_ui.set_background(th.bg)
-  v.col([
-    w.title(th, "Hello"),
-    v.text(int.to_string(count)) |> v.font(64.0) |> v.bold() |> v.color(th.text),
-    w.button(th, "Count", () => bump()),
-  ]) |> v.gap(20.0) |> v.align(v.Middle) |> v.justify(v.Center) |> v.fill()
-}
+fn view() -> ui.View =
+  ui.column([
+    ui.title("Hello"),
+    ui.display(int.to_string(count)),
+    ui.button("Count", on_click: bump),
+  ], gap: ui.Xl, align: ui.Center, justify: ui.Middle) |> ui.fill()
 
-// The web host calls into the app through this export.
-@export(wasm, "almide_ui_event")
-effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  almide_ui.dispatch(kind, a, b, x, y, z, w)!
-
-effect fn main() -> Unit = almide_ui.run(almide_ui.app(view))
+// Light or dark, as the system is (and it follows when that changes).
+effect fn main() -> Unit = ui.run(view)
 ```
 
 The view is a function of the app's state. A click handler changes the
-state, and Almide UI calls `view()` again and redraws. `w.button` is one of
+state, and Almide UI calls `view()` again and redraws. `ui.button` is one of
 the [standard controls](ui.md#controls), styled by a theme that follows
-the system's light or dark mode. [Building UI](ui.md) covers views,
+the system's light or dark mode. The build adds what the web host calls
+into, so the file is only the app. [Building UI](ui.md) covers views,
 layout and input.
 
 ## Run it everywhere

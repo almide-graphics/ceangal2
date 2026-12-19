@@ -1,7 +1,7 @@
 // Editor demo: the code editor widget on its own, plus a text field.
 // F5 loads a 10,000-line document (used by the M1 performance test).
 
-import almide_ui
+import almide_ui.runtime as almide_ui
 import almide_ui.view as v
 import almide_ui.editor as ed
 import snaidhm
@@ -35,7 +35,7 @@ fn big_doc() -> String = {
   list.join(parts, "\n")
 }
 
-fn view() -> v.View =
+fn view() -> v.ViewNode =
   v.col([
     v.row([
       v.text("main.almd") |> v.font(13.0) |> v.color(snaidhm.hex(0xC0CAF5)),

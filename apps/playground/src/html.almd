@@ -78,8 +78,8 @@ type Style = { size: Float, bold: Bool, mono: Bool, color: snaidhm.Color }
 // Whitespace at the end of the last text, for the piece after it.
 var space_pending = false
 
-fn inline_views(nodes: List[HNode], st: Style) -> List[(v.View, Bool)] = {
-  var out: List[(v.View, Bool)] = []
+fn inline_views(nodes: List[HNode], st: Style) -> List[(v.ViewNode, Bool)] = {
+  var out: List[(v.ViewNode, Bool)] = []
   for nd in nodes {
     match nd {
       Text(t) => {
@@ -112,9 +112,9 @@ fn inline_views(nodes: List[HNode], st: Style) -> List[(v.View, Bool)] = {
 }
 
 // The pieces as a wrapping line, a gap where there was whitespace.
-fn flow(pieces: List[(v.View, Bool)]) -> v.View = {
-  var items: List[v.View] = []
-  var word: List[v.View] = []
+fn flow(pieces: List[(v.ViewNode, Bool)]) -> v.ViewNode = {
+  var items: List[v.ViewNode] = []
+  var word: List[v.ViewNode] = []
   for i in 0..<list.len(pieces) {
     let (pv, spaced) = pieces[i]
     if spaced and list.len(word) > 0 then {
@@ -128,7 +128,7 @@ fn flow(pieces: List[(v.View, Bool)]) -> v.View = {
   v.wrap_row(items) |> v.gap(5.0)
 }
 
-fn block(nd: HNode, base: Style, depth: Int) -> List[v.View] = match nd {
+fn block(nd: HNode, base: Style, depth: Int) -> List[v.ViewNode] = match nd {
   Text(t) => [flow(inline_views([Text(t)], base))],
   El(tag, ch) => {
     let heading = tag == "h1" or tag == "h2" or tag == "h3" or tag == "h4" or tag == "h5" or tag == "h6"
@@ -139,7 +139,7 @@ fn block(nd: HNode, base: Style, depth: Int) -> List[v.View] = match nd {
     else if tag == "hr" then [v.empty() |> v.h(1.0) |> v.bg(snaidhm.rgba(1.0, 1.0, 1.0, 0.15)) |> v.my(8.0)]
     else if tag == "pre" then [v.col(lines_of(ch, base)) |> v.padding(10.0) |> v.rounded(6.0) |> v.bg(snaidhm.rgba(0.0, 0.0, 0.0, 0.25))]
     else if tag == "ul" or tag == "ol" then {
-      var items: List[v.View] = []
+      var items: List[v.ViewNode] = []
       var k = 1
       for c in ch {
         match c {
@@ -164,10 +164,10 @@ fn block(nd: HNode, base: Style, depth: Int) -> List[v.View] = match nd {
   },
 }
 
-fn lines_of(nodes: List[HNode], base: Style) -> List[v.View] = {
+fn lines_of(nodes: List[HNode], base: Style) -> List[v.ViewNode] = {
   var text = ""
   for nd in nodes { text = text + node_text(nd) }
-  var out: List[v.View] = []
+  var out: List[v.ViewNode] = []
   for l in string.split(text, "\n") { list.push(out, v.text(l) |> v.mono() |> v.font(13.0) |> v.color(base.color)) }
   out
 }
@@ -177,8 +177,8 @@ fn node_text(nd: HNode) -> String = match nd {
   El(_, ch) => { var s = ""; for c in ch { s = s + node_text(c) }; s },
 }
 
-fn blocks(nodes: List[HNode], base: Style, depth: Int) -> List[v.View] = {
-  var out: List[v.View] = []
+fn blocks(nodes: List[HNode], base: Style, depth: Int) -> List[v.ViewNode] = {
+  var out: List[v.ViewNode] = []
   // consecutive inline nodes form one paragraph
   var inline: List[HNode] = []
   let is_block = (t: String) => list.contains(["h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "pre", "hr", "blockquote", "div", "section", "article", "body", "html", "main", "table"], t)
@@ -193,5 +193,5 @@ fn blocks(nodes: List[HNode], base: Style, depth: Int) -> List[v.View] = {
   out
 }
 
-pub fn render(text: String, color: snaidhm.Color) -> v.View =
+pub fn render(text: String, color: snaidhm.Color) -> v.ViewNode =
   v.col(blocks(parse(text), { size: 15.0, bold: false, mono: false, color: color }, 0)) |> v.gap(4.0) |> v.padding(16.0)

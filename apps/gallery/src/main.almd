@@ -1,11 +1,7 @@
-// Gallery: every almide_ui.widgets control, wired to state, in light and
-// dark. Each action writes what happened to the status line, which the
-// web test reads.
+// Gallery: every standard control, wired to state, in light and dark. Each
+// action writes what happened to the status line, which the web test reads.
 
-import almide_ui
-import almide_ui.view as v
-import almide_ui.widgets as w
-import almide_ui.editor as ed
+import almide_ui as ui
 
 var dark = true
 var status = "ready"
@@ -14,9 +10,9 @@ var wifi = true
 var size = 1
 var tab = 0
 var volume = 40.0
-var name = ed.text_field("", "Your name")
-var note = ed.with_align_end(ed.text_field("", "A note"), true)
-var city = ed.text_field("", "Start typing a city")
+var name = ""
+var note = ""
+var city = ""
 let CITIES = ["Tokyo", "Toronto", "Osaka", "Kyoto", "Cairo", "Mumbai", "Oslo", "São Paulo", "Lagos", "Lima"]
 var confirming = false
 var country = 0
@@ -29,37 +25,9 @@ fn set_wifi(on: Bool) -> Unit = { wifi = on; say("wi-fi " + (if on then "on" els
 fn set_size(i: Int) -> Unit = { size = i; say("size " + int.to_string(i)) }
 fn set_tab(i: Int) -> Unit = { tab = i; say("tab " + int.to_string(i)) }
 fn set_volume(x: Float) -> Unit = { volume = x; say("volume " + int.to_string(int.from_saturating(x))) }
-fn set_name(e: ed.Editor) -> Unit = { name = e }
-fn set_note(e: ed.Editor) -> Unit = { note = e }
-fn set_city(e: ed.Editor) -> Unit = { city = e }
 fn set_country(i: Int) -> Unit = { country = i; say("country " + COUNTRIES[i]) }
 fn open_dialog() -> Unit = { confirming = true; say("asking") }
 fn close_dialog(s: String) -> Unit = { confirming = false; say(s) }
-
-// Functions reached only from closures (almide/almide#3296).
-let keep_say = say
-let keep_set_dark = set_dark
-let keep_set_subscribed = set_subscribed
-let keep_set_wifi = set_wifi
-let keep_set_size = set_size
-let keep_set_tab = set_tab
-let keep_set_volume = set_volume
-let keep_set_name = set_name
-let keep_set_note = set_note
-let keep_set_city = set_city
-let keep_set_country = set_country
-let keep_open_dialog = open_dialog
-let keep_close_dialog = close_dialog
-
-fn theme() -> w.Theme = if dark then w.dark() else w.light()
-
-fn page(th: w.Theme) -> v.View =
-  v.col([
-    w.title(th, "Gallery"),
-    w.caption(th, "status: " + status) |> v.label("status: " + status),
-    w.segmented(th, "Section", ["Controls", "Lists"], tab, (i) => set_tab(i)),
-    if tab == 0 then controls(th) else lists(th),
-  ]) |> v.gap(16.0) |> v.max_w(560.0) |> v.grow(1.0) |> v.shrink(1.0)
 
 fn has_digit(s: String) -> Bool = {
   var found = false
@@ -67,100 +35,104 @@ fn has_digit(s: String) -> Bool = {
   found
 }
 
-fn controls(th: w.Theme) -> v.View =
-  v.col([
-    w.card(th, [
-      w.heading(th, "Buttons"),
-      v.wrap_row([
-        w.button(th, "Save", () => say("saved")),
-        w.secondary_button(th, "Cancel", () => say("cancelled")),
-        w.tooltip(th, "Asks before deleting everything", w.danger_button(th, "Delete", () => open_dialog())),
-        w.text_button(th, "Learn more", () => say("learn")),
-        w.button_enabled(th, "Unavailable", false, () => say("should not happen")),
-        w.secondary_button(th, "Notify", () => almide_ui.toast("Saved to drafts")),
-      ]) |> v.gap(10.0),
-    ]),
-    w.card(th, [
-      w.heading(th, "Choices"),
-      w.checkbox(th, "Subscribe to updates", subscribed, (on) => set_subscribed(on)),
-      w.switch(th, "Wi-Fi", wifi, (on) => set_wifi(on)),
-      w.switch(th, "Dark theme", dark, (on) => set_dark(on)),
-      w.radio_group(th, "Size", ["Small", "Medium", "Large"], size, (i) => set_size(i)),
-      // their lists float over the cards below
-      w.dropdown(th, "Country", COUNTRIES, country, (i) => set_country(i)),
-      w.menu_button(th, "Actions", [("Duplicate", () => say("duplicated")), ("Rename", () => say("renamed")), ("Archive", () => say("archived"))]),
-    ]),
-    w.card(th, [
-      w.heading(th, "Values"),
-      w.slider(th, "Volume", volume, 0.0, 100.0, 5.0, (x) => set_volume(x)),
-      w.progress(th, "Upload", volume / 100.0),
-      w.text_field(th, "name", "Name", () => name, (e) => set_name(e)),
-      // a problem with what was typed, announced at once
-      if has_digit(ed.to_string(name)) then w.alert(th, "A name has no digits") else v.empty(),
-      w.body(th, "Hello, " + (if ed.to_string(name) == "" then "stranger" else ed.to_string(name))),
-      // right-to-left text starts at the right edge
-      w.text_field(th, "note", "Note", () => note, (e) => set_note(e)),
-      // suggestions as you type (a combo box)
-      w.autocomplete(th, "city", "City", () => city, (e) => set_city(e), CITIES),
-      w.link(th, "Almide", "https://github.com/almide/almide"),
-    ]),
-  ]) |> v.gap(16.0)
+fn page() -> ui.View =
+  ui.column([
+    ui.title("Gallery"),
+    ui.caption("status: " + status) |> ui.label("status: " + status),
+    ui.segmented("Section", ["Controls", "Lists"], tab, on_change: set_tab),
+    if tab == 0 then controls() else lists(),
+  ], gap: ui.Lg) |> ui.max_width(560.0) |> ui.grow()
 
-fn lists(th: w.Theme) -> v.View =
-  v.col([languages(th), list_card(th), long_list(th)]) |> v.gap(16.0)
+fn controls() -> ui.View =
+  ui.column([
+    ui.card(ui.column([
+      ui.heading("Buttons"),
+      ui.flow([
+        ui.button("Save", on_click: () => say("saved")),
+        ui.button("Cancel", on_click: () => say("cancelled"), variant: ui.Secondary),
+        ui.button("Delete", on_click: open_dialog, variant: ui.Danger) |> ui.tooltip("Asks before deleting everything"),
+        ui.button("Learn more", on_click: () => say("learn"), variant: ui.Plain),
+        ui.button("Unavailable", on_click: () => say("should not happen"), disabled: true),
+        ui.button("Notify", on_click: () => ui.toast("Saved to drafts"), variant: ui.Secondary),
+      ], gap: ui.Sm),
+    ], gap: ui.Md)),
+    ui.card(ui.column([
+      ui.heading("Choices"),
+      ui.checkbox("Subscribe to updates", subscribed, on_change: set_subscribed),
+      ui.switch("Wi-Fi", wifi, on_change: set_wifi),
+      ui.switch("Dark theme", dark, on_change: set_dark),
+      ui.radio_group("Size", ["Small", "Medium", "Large"], size, on_change: set_size),
+      // their lists float over the cards below
+      ui.dropdown("Country", COUNTRIES, country, on_change: set_country),
+      ui.menu_button("Actions", [("Duplicate", () => say("duplicated")), ("Rename", () => say("renamed")), ("Archive", () => say("archived"))]),
+    ], gap: ui.Md)),
+    ui.card(ui.column([
+      ui.heading("Values"),
+      ui.slider("Volume", volume, on_change: set_volume, max: 100.0, step: 5.0),
+      ui.progress("Upload", volume / 100.0),
+      ui.text_field(name, on_change: (s) => { name = s }, placeholder: "Your name", label: "Name"),
+      // a problem with what was typed, announced at once
+      if has_digit(name) then ui.alert("A name has no digits") else ui.empty(),
+      ui.text("Hello, " + (if name == "" then "stranger" else name)),
+      // right-to-left text starts at the right edge
+      ui.text_field(note, on_change: (s) => { note = s }, placeholder: "A note", label: "Note", align_end: true),
+      // suggestions as you type (a combo box)
+      ui.autocomplete(city, CITIES, on_change: (s) => { city = s }, placeholder: "Start typing a city", label: "City"),
+      ui.link("Almide", "https://github.com/almide/almide"),
+    ], gap: ui.Md)),
+  ], gap: ui.Lg)
+
+fn lists() -> ui.View = ui.column([languages(), list_card(), long_list()], gap: ui.Lg)
 
 // Ten thousand rows, of which only those on screen are built.
-fn long_list(th: w.Theme) -> v.View =
-  w.card(th, [
-    w.heading(th, "Long list"),
-    w.virtual_list(th, "long", 10000, 36.0, (i) =>
-      v.row([v.text("Row " + int.to_string(i + 1)) |> v.font(th.font_size) |> v.color(th.text)])
-        |> v.align(v.Middle) |> v.px(12.0) |> v.role(7)) |> v.h(240.0) |> v.bg(th.bg) |> v.rounded(th.radius),
-  ])
+fn long_list() -> ui.View =
+  ui.card(ui.column([
+    ui.heading("Long list"),
+    ui.virtual_list("long", 10000, 36.0, (i) =>
+      ui.row([ui.text("Row " + int.to_string(i + 1))], padding: ui.Md) |> ui.role(ui.ListItem))
+      |> ui.height(240.0) |> ui.background(ui.theme().bg) |> ui.rounded(),
+  ], gap: ui.Md))
 
 // Scripts beyond Latin: each line's own font, joined and ordered as it reads.
-fn languages(th: w.Theme) -> v.View =
-  w.card(th, [
-    w.heading(th, "Languages"),
-    w.body(th, "Ελληνικά · Русский"),
-    w.body(th, "日本語のテキスト"),
-    w.body(th, "עברית: שלום עולם"),
-    w.body(th, "العربية: مرحبا بالعالم 123"),
-    w.body(th, "ภาษาไทย สวัสดีครับ"),
-    w.body(th, "हिन्दी: नमस्ते दुनिया, श्री कृष्ण"),
-    w.body(th, "বাংলা: আমার সোনার বাংলা"),
-    w.body(th, "தமிழ்: வணக்கம் உலகம்"),
-    w.body(th, "ਪੰਜਾਬੀ · ગુજરાતી · తెలుగు · ಕನ್ನಡ · മലയാളം"),
-    w.body(th, "Emoji 😀 👍🏽 🎉 ❤️ 👨\u{200D}👩\u{200D}👧 🇯🇵 #️⃣ 🏳️\u{200D}🌈"),
+fn languages() -> ui.View =
+  ui.card(ui.column([
+    ui.heading("Languages"),
+    ui.text("Ελληνικά · Русский"),
+    ui.text("日本語のテキスト"),
+    ui.text("עברית: שלום עולם"),
+    ui.text("العربية: مرحبا بالعالم 123"),
+    ui.text("ภาษาไทย สวัสดีครับ"),
+    ui.text("हिन्दी: नमस्ते दुनिया, श्री कृष्ण"),
+    ui.text("বাংলা: আমার সোনার বাংলা"),
+    ui.text("தமிழ்: வணக்கம் உலகம்"),
+    ui.text("ਪੰਜਾਬੀ · ગુજરાતી · తెలుగు · ಕನ್ನಡ · മലയാളം"),
+    ui.text("Emoji 😀 👍🏽 🎉 ❤️ 👨\u{200D}👩\u{200D}👧 🇯🇵 #️⃣ 🏳️\u{200D}🌈"),
     // paragraphs wrap to the card's width
-    w.body(th, "Body text wraps onto as many lines as the width needs, breaking after spaces and hyphens, never inside a word that fits."),
-    w.body(th, "日本語の段落は空白がなくても文字の間で折り返され、句読点は行頭に来ません。"),
+    ui.text("Body text wraps onto as many lines as the width needs, breaking after spaces and hyphens, never inside a word that fits."),
+    ui.text("日本語の段落は空白がなくても文字の間で折り返され、句読点は行頭に来ません。"),
     // the system's display preferences, as the runtime sees them
-    w.caption(th, "Text size " + int.to_string(int.from_saturating(float.round(almide_ui.font_scale() * 100.0))) + "%"
-      + (if almide_ui.reduce_motion() then " · less motion" else "") + (if almide_ui.high_contrast() then " · more contrast" else "")),
-  ])
+    ui.caption("Text size " + int.to_string(int.from_saturating(float.round(ui.font_scale() * 100.0))) + "%"
+      + (if ui.reduce_motion() then " · less motion" else "") + (if ui.high_contrast() then " · more contrast" else "")),
+  ], gap: ui.Md))
 
-fn list_card(th: w.Theme) -> v.View =
-  w.card(th, [
-    w.list_item(th, "Inbox", "3 new", () => say("inbox")),
-    w.divider(th),
+fn list_card() -> ui.View =
+  ui.card(ui.column([
+    ui.list_item("Inbox", on_click: () => say("inbox"), subtitle: "3 new"),
+    ui.divider(),
     // a right-click (a long press on a phone) opens its context menu
-    w.context_menu(th, "archive", [("Open", () => say("open archive")), ("Empty", () => say("emptied"))],
-      w.list_item(th, "Archive", "", () => say("archive"))),
-  ])
+    ui.list_item("Archive", on_click: () => say("archive"))
+      |> ui.context_menu("archive", [("Open", () => say("open archive")), ("Empty", () => say("emptied"))]),
+  ]))
 
-fn view() -> v.View = {
-  let th = theme()
+fn view() -> ui.View = {
   // centred, at most 560 wide
-  let base = v.col([v.row([page(th)]) |> v.justify(v.Center) |> v.padding(24.0)]) |> v.scroll_y("page") |> v.fill() |> v.bg(th.bg)
-  if confirming then w.dialog(th, base, "Delete everything?", [w.body(th, "This cannot be undone.")],
-    [w.secondary_button(th, "Keep", () => close_dialog("kept")), w.danger_button(th, "Delete all", () => close_dialog("deleted"))],
-    () => close_dialog("dismissed"))
+  let base = ui.scroll("page", ui.row([page()], justify: ui.Middle, align: ui.Start, padding: ui.Xl)) |> ui.fill()
+  if confirming then
+    ui.dialog(base, "Delete everything?", [ui.text("This cannot be undone.")],
+      [ui.button("Keep", on_click: () => close_dialog("kept"), variant: ui.Secondary),
+       ui.button("Delete all", on_click: () => close_dialog("deleted"), variant: ui.Danger)],
+      on_dismiss: () => close_dialog("dismissed"))
   else base
 }
 
-@export(wasm, "almide_ui_event")
-effect fn almide_ui_event(kind: Int, a: Int, b: Int, x: Float, y: Float, z: Float, w: Float) -> Int =
-  almide_ui.dispatch(kind, a, b, x, y, z, w)!
-
-effect fn main() -> Unit = almide_ui.run(almide_ui.app(view))
+effect fn main() -> Unit = ui.run(view, theme: ui.Custom(() => if dark then ui.dark() else ui.light()))

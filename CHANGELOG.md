@@ -6,6 +6,26 @@ release. The release workflow takes the release notes from this file.
 
 ## Unreleased
 
+- **One import, named options** (breaking; ADR 0024). Apps write
+  `import almide_ui as ui` and nothing else:
+  - `ui.run(view, theme: ui.Dark)`; the theme is ambient, so no control
+    takes it (`ui.with_theme(t, build)` overrides it for a subtree), and
+    the background follows it;
+  - the build adds the `almide_ui_event` export, so apps no longer write it;
+  - controls take a label and a value, and name the rest:
+    `ui.button("Save", on_click: save, variant: ui.Secondary, disabled: …)`,
+    `ui.slider("Volume", volume, on_change: set_volume, max: 100.0, step: 5.0)`;
+  - text fields take and give a `String`
+    (`ui.text_field(draft, on_change: …, on_submit: add, placeholder: …)`);
+    the cursor and selection stay in the framework;
+  - spacing, alignment, roles and button variants are names
+    (`gap: ui.Md`, `align: ui.Center`, `ui.role(view, ui.ListItem)`).
+
+  The runtime that was `almide_ui` is `almide_ui.runtime`; an app not yet
+  moved keeps working with `import almide_ui.runtime as almide_ui`. The view
+  type is `almide_ui.view.ViewNode` (`ui.View` in apps). `todo`, `gallery`
+  and new apps use the new API; their wasm budgets are 190 and 214 KB.
+
 - **ceangal is now Almide UI** (breaking). The repository is
   `almide/almide-ui`. In an app:
   - `import ceangal…` → `import almide_ui…` (`almide_ui.run`,

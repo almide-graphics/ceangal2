@@ -8,9 +8,10 @@ The guides are in [../guide](../guide/README.md).
 
 | module | | entries |
 |---|---|---|
-| [`almide_ui`](almide_ui.md) | the app: run, focus, keyboard, viewport, clipboard | 54 |
+| [`almide_ui`](almide_ui.md) | what apps import: run, themes, layout, text and controls with named options (ADR 0024) | 66 |
+| [`almide_ui.runtime`](almide_ui.runtime.md) | the runtime under it: events, focus, keyboard, viewport, clipboard | 54 |
 | [`almide_ui.view`](almide_ui.view.md) | views and modifiers: text, col, row, styles, events, accessibility | 78 |
-| [`almide_ui.widgets`](almide_ui.widgets.md) | standard controls: buttons, checkboxes, switches, sliders, dialogs… | 36 |
+| [`almide_ui.widgets`](almide_ui.widgets.md) | standard controls: buttons, checkboxes, switches, sliders, dialogs… | 39 |
 | [`almide_ui.editor`](almide_ui.editor.md) | a multi-line text editor view | 41 |
 | [`almide_ui.storage`](almide_ui.storage.md) | saved values and secrets | 6 |
 | [`almide_ui.http`](almide_ui.http.md) | HTTP requests | 6 |

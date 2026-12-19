@@ -95,7 +95,7 @@ pub fn mix(a: snaidhm.Color, b: snaidhm.Color, t: Float) -> snaidhm.Color
 ### `title`
 
 ```almide
-pub fn title(th: Theme, s: String) -> v.View
+pub fn title(th: Theme, s: String) -> v.ViewNode
 ```
 
 A screen's title: large, bold, announced as a heading.
@@ -103,7 +103,7 @@ A screen's title: large, bold, announced as a heading.
 ### `tooltip`
 
 ```almide
-pub fn tooltip(th: Theme, text: String, control0: v.View) -> v.View
+pub fn tooltip(th: Theme, text: String, control0: v.ViewNode) -> v.ViewNode
 ```
 
 `control` (which needs a key, as every control has) with a tooltip:
@@ -115,7 +115,7 @@ it shows.
 ### `alert`
 
 ```almide
-pub fn alert(th: Theme, text: String) -> v.View
+pub fn alert(th: Theme, text: String) -> v.ViewNode
 ```
 
 An error or warning in a banner: screen readers announce it as soon as it
@@ -124,7 +124,7 @@ appears or changes (role 27, an assertive live region).
 ### `heading`
 
 ```almide
-pub fn heading(th: Theme, s: String) -> v.View
+pub fn heading(th: Theme, s: String) -> v.ViewNode
 ```
 
 A section's heading.
@@ -132,7 +132,7 @@ A section's heading.
 ### `body`
 
 ```almide
-pub fn body(th: Theme, s: String) -> v.View
+pub fn body(th: Theme, s: String) -> v.ViewNode
 ```
 
 Ordinary text at the theme's size.
@@ -140,7 +140,7 @@ Ordinary text at the theme's size.
 ### `caption`
 
 ```almide
-pub fn caption(th: Theme, s: String) -> v.View
+pub fn caption(th: Theme, s: String) -> v.ViewNode
 ```
 
 Secondary text: hints, counts, timestamps.
@@ -148,17 +148,26 @@ Secondary text: hints, counts, timestamps.
 ### `link`
 
 ```almide
-pub fn link(th: Theme, s: String, url: String) -> v.View
+pub fn link(th: Theme, s: String, url: String) -> v.ViewNode
 ```
 
 Text that opens `url` in the browser.
 
 ## Buttons
 
+### `button_with`
+
+```almide
+pub fn button_with(th: Theme, title: String, kind: Int, enabled: Bool, key: String, label: String, on: effect () -> Unit) -> v.ViewNode
+```
+
+A button whose key and spoken label are given, for buttons whose text
+repeats on one screen (a "×" on every row) or does not say what it does.
+
 ### `button`
 
 ```almide
-pub fn button(th: Theme, title: String, on: effect () -> Unit) -> v.View
+pub fn button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode
 ```
 
 The main action: filled with the accent colour.
@@ -166,7 +175,7 @@ The main action: filled with the accent colour.
 ### `secondary_button`
 
 ```almide
-pub fn secondary_button(th: Theme, title: String, on: effect () -> Unit) -> v.View
+pub fn secondary_button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode
 ```
 
 Another action: outlined.
@@ -174,7 +183,7 @@ Another action: outlined.
 ### `danger_button`
 
 ```almide
-pub fn danger_button(th: Theme, title: String, on: effect () -> Unit) -> v.View
+pub fn danger_button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode
 ```
 
 A destructive action.
@@ -182,7 +191,7 @@ A destructive action.
 ### `text_button`
 
 ```almide
-pub fn text_button(th: Theme, title: String, on: effect () -> Unit) -> v.View
+pub fn text_button(th: Theme, title: String, on: effect () -> Unit) -> v.ViewNode
 ```
 
 A light action: accent-coloured text.
@@ -190,7 +199,7 @@ A light action: accent-coloured text.
 ### `button_enabled`
 
 ```almide
-pub fn button_enabled(th: Theme, title: String, enabled: Bool, on: effect () -> Unit) -> v.View
+pub fn button_enabled(th: Theme, title: String, enabled: Bool, on: effect () -> Unit) -> v.ViewNode
 ```
 
 A primary button that can be turned off (shown dimmed, announced as unavailable).
@@ -208,7 +217,7 @@ Functions reached only from closures (almide/almide#3296).
 ### `checkbox`
 
 ```almide
-pub fn checkbox(th: Theme, label: String, checked: Bool, on_change: effect (Bool) -> Unit) -> v.View
+pub fn checkbox(th: Theme, label: String, checked: Bool, on_change: effect (Bool) -> Unit) -> v.ViewNode
 ```
 
 A checkbox and its label; the whole row toggles it.
@@ -216,7 +225,7 @@ A checkbox and its label; the whole row toggles it.
 ### `switch`
 
 ```almide
-pub fn switch(th: Theme, label: String, on: Bool, on_change: effect (Bool) -> Unit) -> v.View
+pub fn switch(th: Theme, label: String, on: Bool, on_change: effect (Bool) -> Unit) -> v.ViewNode
 ```
 
 A switch: a setting that takes effect at once.
@@ -224,7 +233,7 @@ A switch: a setting that takes effect at once.
 ### `radio_group`
 
 ```almide
-pub fn radio_group(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.View
+pub fn radio_group(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.ViewNode
 ```
 
 One choice out of a few, as a column of radio buttons.
@@ -232,7 +241,7 @@ One choice out of a few, as a column of radio buttons.
 ### `segmented`
 
 ```almide
-pub fn segmented(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.View
+pub fn segmented(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.ViewNode
 ```
 
 One choice out of two to five, as joined buttons (a tab bar, a view switcher).
@@ -242,7 +251,7 @@ One choice out of two to five, as joined buttons (a tab bar, a view switcher).
 ### `dropdown`
 
 ```almide
-pub fn dropdown(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.View
+pub fn dropdown(th: Theme, label: String, options: List[String], index: Int, on_select: effect (Int) -> Unit) -> v.ViewNode
 ```
 
 One choice out of a list, shown as the current one; the list opens under
@@ -252,7 +261,7 @@ Enter picks; while it is closed, Up / Down change the choice directly.
 ### `menu_button`
 
 ```almide
-pub fn menu_button(th: Theme, title: String, items: List[(String, effect () -> Unit)]) -> v.View
+pub fn menu_button(th: Theme, title: String, items: List[(String, effect () -> Unit)]) -> v.ViewNode
 ```
 
 A button that opens a menu of actions under it: each entry a title and
@@ -261,7 +270,7 @@ what it does. Keyboard as for a dropdown.
 ### `context_menu`
 
 ```almide
-pub fn context_menu(th: Theme, key: String, items: List[(String, effect () -> Unit)], view: v.View) -> v.View
+pub fn context_menu(th: Theme, key: String, items: List[(String, effect () -> Unit)], view: v.ViewNode) -> v.ViewNode
 ```
 
 `view` with a context menu: a right-click on it (a long press on a touch
@@ -274,7 +283,7 @@ or Escape closes it. `key` names the menu (unique on the page).
 ### `slider`
 
 ```almide
-pub fn slider(th: Theme, label: String, value: Float, lo: Float, hi: Float, step: Float, on_change: effect (Float) -> Unit) -> v.View
+pub fn slider(th: Theme, label: String, value: Float, lo: Float, hi: Float, step: Float, on_change: effect (Float) -> Unit) -> v.ViewNode
 ```
 
 A value from `lo` to `hi` (in steps of `step`; 0 = any). Drag or tap the
@@ -284,7 +293,7 @@ move it a step (a twentieth of the range when step is 0).
 ### `progress`
 
 ```almide
-pub fn progress(th: Theme, label: String, fraction: Float) -> v.View
+pub fn progress(th: Theme, label: String, fraction: Float) -> v.ViewNode
 ```
 
 How far a task has got: `fraction` from 0 to 1.
@@ -294,12 +303,29 @@ How far a task has got: `fraction` from 0 to 1.
 ### `text_field`
 
 ```almide
-pub fn text_field(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit) -> v.View
+pub fn text_field(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit) -> v.ViewNode
 ```
 
 A one-line text field: `get` / `set` hold its ed.Editor (make one with
 ed.text_field(text, placeholder)). `label` is what a screen reader says.
 (The editor paints its whole rect, so the border is on a box around it.)
+
+### `on_enter`
+
+```almide
+pub fn on_enter(view: v.ViewNode, f: effect () -> Unit) -> v.ViewNode
+```
+
+`view` running `f` on Enter; every other key still reaches the view's own
+handler (an editor's arrows and Backspace).
+
+### `text_field_with`
+
+```almide
+pub fn text_field_with(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit, submit: effect () -> Unit) -> v.ViewNode
+```
+
+A text field that runs `submit` on Enter.
 
 ### `keep_set_cursor`
 
@@ -312,7 +338,7 @@ Reached only from the pick closure below (almide/almide#3296).
 ### `autocomplete`
 
 ```almide
-pub fn autocomplete(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit, options: List[String]) -> v.View
+pub fn autocomplete(th: Theme, key: String, label: String, get: () -> ed.Editor, set: (ed.Editor) -> Unit, options: List[String]) -> v.ViewNode
 ```
 
 A text field that suggests `options` as you type: a combo box whose list
@@ -325,7 +351,7 @@ text changes.
 ### `card`
 
 ```almide
-pub fn card(th: Theme, children: List[v.View]) -> v.View
+pub fn card(th: Theme, children: List[v.ViewNode]) -> v.ViewNode
 ```
 
 A group of related content on a raised surface.
@@ -333,7 +359,7 @@ A group of related content on a raised surface.
 ### `divider`
 
 ```almide
-pub fn divider(th: Theme) -> v.View
+pub fn divider(th: Theme) -> v.ViewNode
 ```
 
 A thin line between rows.
@@ -341,7 +367,7 @@ A thin line between rows.
 ### `virtual_list`
 
 ```almide
-pub fn virtual_list(th: Theme, key: String, count: Int, row_h0: Float, row: (Int) -> v.View) -> v.View
+pub fn virtual_list(th: Theme, key: String, count: Int, row_h0: Float, row: (Int) -> v.ViewNode) -> v.ViewNode
 ```
 
 A list of `count` rows, each `row_h` px tall (more when the system's
@@ -356,7 +382,7 @@ whole list, scrolling as they go, and Enter or Space clicks the row.
 ### `list_item`
 
 ```almide
-pub fn list_item(th: Theme, title: String, subtitle: String, on: effect () -> Unit) -> v.View
+pub fn list_item(th: Theme, title: String, subtitle: String, on: effect () -> Unit) -> v.ViewNode
 ```
 
 A row of a list: a title, an optional subtitle ("" = none), tapped as a whole.
@@ -364,14 +390,14 @@ A row of a list: a title, an optional subtitle ("" = none), tapped as a whole.
 ### `dialog`
 
 ```almide
-pub fn dialog(th: Theme, base: v.View, title: String, content: List[v.View], actions: List[v.View], on_dismiss: effect () -> Unit) -> v.View
+pub fn dialog(th: Theme, base: v.ViewNode, title: String, content: List[v.ViewNode], actions: List[v.ViewNode], on_dismiss: effect () -> Unit) -> v.ViewNode
 ```
 
 A dialog over `base`: a dimmed backdrop (clicking it calls `on_dismiss`)
 and a card with a title, content and a row of actions. Show it by
 returning `dialog(...)` from view() while it is open, `base` otherwise:
 
-  fn view() -> v.View = if confirming then w.dialog(th, page(), "Delete?", [w.body(th, "…")],
+  fn view() -> v.ViewNode = if confirming then w.dialog(th, page(), "Delete?", [w.body(th, "…")],
     [w.secondary_button(th, "Cancel", () => close()), w.danger_button(th, "Delete", () => delete())], () => close())
     else page()
 

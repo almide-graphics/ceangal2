@@ -391,7 +391,7 @@ table when `view` is called from a named fn of the app (almide/almide#3296).
 ### `view`
 
 ```almide
-pub fn view(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.View
+pub fn view(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.ViewNode
 ```
 
 A code editor (multi-line) view. `get` / `set` read and write the state.
@@ -399,7 +399,7 @@ A code editor (multi-line) view. `get` / `set` read and write the state.
 ### `field`
 
 ```almide
-pub fn field(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.View
+pub fn field(key: String, get: () -> Editor, set: (Editor) -> Unit, th: Theme) -> v.ViewNode
 ```
 
 A single-line text field view (announced as a text field).

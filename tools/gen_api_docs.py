@@ -18,7 +18,8 @@ OUT = ROOT / "docs/api"
 
 # (import path, source, one-line summary for the index)
 MODULES = [
-    ("almide_ui", "almide_ui/src/mod.almd", "the app: run, focus, keyboard, viewport, clipboard"),
+    ("almide_ui", "almide_ui/src/mod.almd", "what apps import: run, themes, layout, text and controls with named options (ADR 0024)"),
+    ("almide_ui.runtime", "almide_ui/src/runtime.almd", "the runtime under it: events, focus, keyboard, viewport, clipboard"),
     ("almide_ui.view", "almide_ui/src/view.almd", "views and modifiers: text, col, row, styles, events, accessibility"),
     ("almide_ui.widgets", "almide_ui/src/widgets.almd", "standard controls: buttons, checkboxes, switches, sliders, dialogs…"),
     ("almide_ui.editor", "almide_ui/src/editor.almd", "a multi-line text editor view"),

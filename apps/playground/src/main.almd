@@ -1,7 +1,7 @@
 // The Almide Playground, built on almide_ui: one source for the web and every
 // native platform. State and actions live in state.almd, views in ui.almd.
 
-import almide_ui
+import almide_ui.runtime as almide_ui
 import snaidhm
 import self.state as st
 import self.ui as ui

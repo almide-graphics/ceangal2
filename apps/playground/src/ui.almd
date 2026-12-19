@@ -1,7 +1,7 @@
 // Playground views. Everything is almide_ui: header, file tabs, the editor,
 // the output / visual / Rust / AST panel, examples menu and status bar.
 
-import almide_ui
+import almide_ui.runtime as almide_ui
 import almide_ui.view as v
 import almide_ui.editor as ed
 import almide_ui.text as text
@@ -93,7 +93,7 @@ let keep_ai_set_mode = ai.set_mode
 
 fn c(n: Int) -> snaidhm.Color = snaidhm.hex(n)
 
-fn label(s: String, size: Float, col: Int) -> v.View = v.text(s) |> v.font(size) |> v.color(c(col))
+fn label(s: String, size: Float, col: Int) -> v.ViewNode = v.text(s) |> v.font(size) |> v.color(c(col))
 
 // Text broken into lines at word boundaries to fit `width` (labels are one
 // line). The paragraph is one node for screen readers.
@@ -111,8 +111,8 @@ fn wrap_lines(s: String, size: Float, width: Float) -> List[String] = {
   lines
 }
 
-fn para(s: String, size: Float, col: Int, width: Float) -> v.View = {
-  var rows: List[v.View] = []
+fn para(s: String, size: Float, col: Int, width: Float) -> v.ViewNode = {
+  var rows: List[v.ViewNode] = []
   for l in wrap_lines(s, size, width) { list.push(rows, label(l, size, col) |> v.a11y_hidden()) }
   v.col(rows) |> v.gap(size * 0.35) |> v.role(4) |> v.label(s)
 }
@@ -134,7 +134,7 @@ pub fn code_theme() -> ed.Theme = if st.is_light() then {
   error: c(pal.stop), warning: c(pal.warn), placeholder: c(pal.faint),
 }
 
-fn button(s: String, on: Bool, f: effect () -> Unit) -> v.View =
+fn button(s: String, on: Bool, f: effect () -> Unit) -> v.ViewNode =
   label(s, 12.5, if on then pal.on_accent else pal.button_text)
     |> v.px(14.0) |> v.py(6.0) |> v.rounded(6.0)
     |> v.bg(if on then c(pal.accent) else c(pal.button))
@@ -142,7 +142,7 @@ fn button(s: String, on: Bool, f: effect () -> Unit) -> v.View =
     |> v.on_click(f) |> v.role(3) |> v.label(s)
 
 // An icon from icons.almd, `size` logical px square, in colour `rgb`.
-fn icon(name: String, size: Float, rgb: Int) -> v.View =
+fn icon(name: String, size: Float, rgb: Int) -> v.ViewNode =
   v.custom("icon-" + name, (x, y, w, h) => {
     let k = almide_ui.pixel_scale()
     let px = int.from_saturating(size * k + 0.999)
@@ -151,7 +151,7 @@ fn icon(name: String, size: Float, rgb: Int) -> v.View =
   }) |> v.size(size, size)
 
 // A quiet header control: no fill until it is on (a menu open).
-fn ghost(content: List[v.View], on: Bool, name: String, f: effect () -> Unit) -> v.View =
+fn ghost(content: List[v.ViewNode], on: Bool, name: String, f: effect () -> Unit) -> v.ViewNode =
   v.row(content) |> v.gap(6.0) |> v.align(v.Middle) |> v.px(10.0) |> v.h(32.0) |> v.rounded(7.0)
     |> v.bg(if on then c(pal.raised) else snaidhm.rgba(0.0, 0.0, 0.0, 0.0))
     |> v.border(1.0, c(if on then pal.border else pal.header))
@@ -163,8 +163,8 @@ fn ghost(content: List[v.View], on: Bool, name: String, f: effect () -> Unit) ->
 // quiet controls (⋯ Share / Export, AI, theme) and Run, the one filled
 // button. Phones move AI and Run to the bottom bar and the files below.
 
-fn header(narrow: Bool) -> v.View = {
-  var items: List[v.View] = [logo()]
+fn header(narrow: Bool) -> v.ViewNode = {
+  var items: List[v.ViewNode] = [logo()]
   list.push(items, label("Almide", if narrow then 15.0 else 16.0, pal.header_text) |> v.bold())
   if not narrow then {
     list.push(items, v.empty() |> v.w(8.0))
@@ -184,16 +184,16 @@ fn header(narrow: Bool) -> v.View = {
     |> v.h(if narrow then 50.0 else 54.0) |> v.px(if narrow then 12.0 else 18.0) |> v.bg(c(pal.header)) |> v.clip()
 }
 
-fn examples_button() -> v.View =
+fn examples_button() -> v.ViewNode =
   ghost([label("Examples", 13.0, pal.header_text), icon("chevron", 14.0, pal.header_sub)], st.examples_open, "Examples", () => st.toggle_examples())
     |> v.key("examples-button")
 
-fn more_button() -> v.View =
+fn more_button() -> v.ViewNode =
   ghost([icon("more", 18.0, pal.header_text)], st.more_open, "More", () => st.toggle_more())
     |> v.px(7.0) |> v.key("more-button")
 
 // The one filled button: Run, or Stop while a program runs.
-fn run_button(big: Bool) -> v.View = {
+fn run_button(big: Bool) -> v.ViewNode = {
   let fg = pal.on_accent
   v.row([
     icon(if st.running then "stop" else "play", if big then 16.0 else 14.0, fg),
@@ -207,7 +207,7 @@ fn run_button(big: Bool) -> v.View = {
 
 // Light / dark: a moon in light mode (go dark), a sun in dark mode (go light),
 // drawn from circles (no glyph needed in the fonts).
-fn theme_button() -> v.View = {
+fn theme_button() -> v.ViewNode = {
   let light = st.is_light()
   v.custom("theme", (x, y, w, h) => {
     let k = almide_ui.pixel_scale()
@@ -237,9 +237,9 @@ fn theme_button() -> v.View = {
 
 // The AI button: the sparkle in the accent colour, filled while the panel is
 // open; a dot while the assistant works with the panel closed.
-fn ai_button() -> v.View = {
+fn ai_button() -> v.ViewNode = {
   let on = ai.open
-  var parts: List[v.View] = [
+  var parts: List[v.ViewNode] = [
     icon("sparkle", 15.0, if on then pal.on_accent else pal.accent_light),
     label("AI", 13.0, if on then pal.on_accent else pal.header_text) |> v.bold(),
   ]
@@ -253,16 +253,16 @@ fn ai_button() -> v.View = {
 // Phones: one pane at a time; the bar flips between them, opens the AI sheet
 // and runs (Run flips to the output by itself, loading an example flips
 // back to the code).
-fn bar_button(content: List[v.View], name: String, f: effect () -> Unit) -> v.View =
+fn bar_button(content: List[v.ViewNode], name: String, f: effect () -> Unit) -> v.ViewNode =
   v.row(content) |> v.gap(6.0) |> v.align(v.Middle) |> v.justify(v.Center)
     |> v.px(14.0) |> v.h(46.0) |> v.rounded(8.0)
     |> v.bg(c(pal.raised)) |> v.border(1.0, c(pal.border))
     |> v.on_click(f) |> v.role(3) |> v.label(name)
 
-fn mobile_bar() -> v.View = {
-  var items: List[v.View] = []
+fn mobile_bar() -> v.ViewNode = {
+  var items: List[v.ViewNode] = []
   if not st.embed then {
-    var ai_parts: List[v.View] = [icon("sparkle", 15.0, pal.accent_light), label("AI", 14.0, pal.text) |> v.bold()]
+    var ai_parts: List[v.ViewNode] = [icon("sparkle", 15.0, pal.accent_light), label("AI", 14.0, pal.text) |> v.bold()]
     if ai.busy() then list.push(ai_parts, v.empty() |> v.size(6.0, 6.0) |> v.rounded(3.0) |> v.bg(c(pal.accent_light))) else ()
     list.push(items, bar_button(ai_parts, "AI assistant", () => ai.toggle()!))
   } else ()
@@ -275,7 +275,7 @@ fn mobile_bar() -> v.View = {
 
 // The Almide mark (assets/brand/logo.rgba, made by tools/build_brand.py),
 // shown as delivered: the brand guideline forbids recolouring the shell.
-fn logo() -> v.View =
+fn logo() -> v.ViewNode =
   v.custom("logo", (x, y, w, h) => {
     let k = almide_ui.pixel_scale()
     let tex = st.logo_texture(not st.is_light())
@@ -285,18 +285,18 @@ fn logo() -> v.View =
 // ── Menus ──
 
 // Closes whatever menu is open when the page around it is tapped.
-fn menu_backdrop() -> v.View =
+fn menu_backdrop() -> v.ViewNode =
   v.empty() |> v.absolute() |> v.top(0.0) |> v.left(0.0) |> v.right(0.0) |> v.bottom(0.0)
     |> v.on_click(() => st.close_menus())
 
-fn menu_item(text: String, hint: String, name: String, f: effect () -> Unit) -> v.View =
+fn menu_item(text: String, hint: String, name: String, f: effect () -> Unit) -> v.ViewNode =
   v.col([
     label(text, 13.0, pal.text),
     label(hint, 11.5, pal.faint),
   ]) |> v.gap(2.0) |> v.px(14.0) |> v.py(8.0) |> v.rounded(6.0)
     |> v.on_click(() => { st.close_menus(); f() }) |> v.role(11) |> v.label(name)
 
-fn menu_frame(body: v.View, under: String, w: Float, name: String) -> v.View = {
+fn menu_frame(body: v.ViewNode, under: String, w: Float, name: String) -> v.ViewNode = {
   let r = almide_ui.rect_of(under)
   let vw = almide_ui.viewport_width()
   let left = float.max(8.0, float.min(r.x + r.w - w, vw - w - 8.0))
@@ -306,7 +306,7 @@ fn menu_frame(body: v.View, under: String, w: Float, name: String) -> v.View = {
     |> v.role(6) |> v.label(name) |> v.clip()
 }
 
-fn more_menu() -> v.View =
+fn more_menu() -> v.ViewNode =
   menu_frame(v.col([
     menu_item("Share link", "Copy a URL with every file", "Share", () => st.share()),
     menu_item("Export project", "Download a .zip that builds with the CLI", "Export", () => st.export_zip()),
@@ -320,30 +320,30 @@ fn more_menu() -> v.View =
 // on a card that shows until a key is set, then behind ⚙. Wide screens put
 // the panel beside the editor; phones show it as a sheet from the bottom.
 
-fn chip(s: String, on: Bool, f: effect () -> Unit) -> v.View =
+fn chip(s: String, on: Bool, f: effect () -> Unit) -> v.ViewNode =
   label(s, 12.0, if on then pal.on_accent else pal.muted)
     |> v.px(10.0) |> v.py(5.0) |> v.rounded(12.0)
     |> v.bg(if on then c(pal.accent) else c(pal.panel))
     |> v.border(1.0, c(if on then pal.accent else pal.border))
     |> v.on_click(f) |> v.role(3) |> v.label(s)
 
-fn provider_chip(i: Int) -> v.View = chip(ai.PROVIDERS[i], ai.provider == i, () => ai.select_provider(i)!)
+fn provider_chip(i: Int) -> v.ViewNode = chip(ai.PROVIDERS[i], ai.provider == i, () => ai.select_provider(i)!)
 
-fn model_chip(i: Int, m: ai.Model) -> v.View = chip(m.label, ai.model_ix == i, () => ai.select_model(i))
+fn model_chip(i: Int, m: ai.Model) -> v.ViewNode = chip(m.label, ai.model_ix == i, () => ai.select_model(i))
 
-fn icon_button(name: String, rgb: Int, a11y: String, f: effect () -> Unit) -> v.View =
+fn icon_button(name: String, rgb: Int, a11y: String, f: effect () -> Unit) -> v.ViewNode =
   icon(name, 16.0, rgb) |> v.size(30.0, 30.0) |> v.rounded(6.0) |> v.center()
     |> v.on_click(f) |> v.role(3) |> v.label(a11y)
 
-fn settings_card(width: Float) -> v.View = {
-  var providers: List[v.View] = []
+fn settings_card(width: Float) -> v.ViewNode = {
+  var providers: List[v.ViewNode] = []
   for i in 0..<3 { list.push(providers, provider_chip(i)) }
-  var ms: List[v.View] = []
+  var ms: List[v.ViewNode] = []
   let models = ai.models(ai.provider)
   for i in 0..<list.len(models) { list.push(ms, model_chip(i, models[i])) }
   let key = ed.field("ai-key", () => ai.key_field, (e) => ai.set_key_field(e), code_theme())
     |> v.h(34.0) |> v.w(width) |> v.rounded(6.0) |> v.border(1.0, c(pal.border)) |> v.clip() |> v.label("API key")
-  var parts: List[v.View] = [
+  var parts: List[v.ViewNode] = [
     label("Provider", 11.5, pal.faint) |> v.bold(),
     v.wrap_row(providers) |> v.gap(6.0),
     label("Model", 11.5, pal.faint) |> v.bold(),
@@ -357,10 +357,10 @@ fn settings_card(width: Float) -> v.View = {
     |> v.border(1.0, c(pal.border)) |> v.role(2) |> v.label("AI key and model")
 }
 
-fn entry_view(i: Int, e: ai.Entry, width: Float) -> v.View =
+fn entry_view(i: Int, e: ai.Entry, width: Float) -> v.ViewNode =
   if e.kind == 0 then {
     // the request, what it worked on, and Undo (the files as before it)
-    var meta: List[v.View] = [label(e.detail, 11.0, pal.faint) |> v.shrink(1.0)]
+    var meta: List[v.ViewNode] = [label(e.detail, 11.0, pal.faint) |> v.shrink(1.0)]
     if not ai.busy() and list.len(e.files) > 0 then
       list.push(meta, label("Undo", 11.0, pal.accent_light) |> v.bold() |> v.on_click(() => ai.undo(i)) |> v.role(3) |> v.label("Undo " + e.text))
     else ()
@@ -373,7 +373,7 @@ fn entry_view(i: Int, e: ai.Entry, width: Float) -> v.View =
     let colour = if e.kind == 2 then pal.accent_light else if e.kind == 3 then pal.stop else if e.kind == 5 then pal.warn else pal.muted
     let mark = if e.kind == 1 then "…" else if e.kind == 2 then "✓" else if e.kind == 3 then "✕" else if e.kind == 4 then "↻" else "!"
     let open = ai.is_expanded(i)
-    var parts: List[v.View] = [
+    var parts: List[v.ViewNode] = [
       v.row([
         label(mark, 13.0, colour) |> v.w(14.0),
         para(e.text, 12.5, if e.kind == 3 then pal.text else pal.muted, width - 120.0) |> v.shrink(1.0) |> v.grow(1.0),
@@ -382,7 +382,7 @@ fn entry_view(i: Int, e: ai.Entry, width: Float) -> v.View =
       ]) |> v.gap(8.0) |> v.align(v.Middle),
     ]
     if open and e.detail != "" then {
-      var lines: List[v.View] = []
+      var lines: List[v.ViewNode] = []
       for l in string.split(e.detail, "\n") {
         let col = if string.starts_with(l, "+ ") then pal.accent_light else if string.starts_with(l, "- ") then pal.stop else pal.muted
         list.push(lines, label(l, 11.5, col) |> v.mono())
@@ -394,8 +394,8 @@ fn entry_view(i: Int, e: ai.Entry, width: Float) -> v.View =
     row |> v.label(e.text)
   }
 
-fn conversation(width: Float) -> v.View = {
-  var items: List[v.View] = []
+fn conversation(width: Float) -> v.ViewNode = {
+  var items: List[v.ViewNode] = []
   if list.len(ai.entries) == 0 then {
     list.push(items, para("Ask for a new program or a change to this one. The assistant sees every file, runs what it writes and fixes what fails; each request can be undone.", 13.0, pal.muted, width - 28.0))
     let tries = ["A maze generator that prints the maze", "Fireworks drawn as an SVG", "FizzBuzz with pattern matching"]
@@ -411,14 +411,14 @@ fn conversation(width: Float) -> v.View = {
 }
 
 // New program / edit: what the next request does, and what it sees.
-fn seg(text: String, on: Bool, f: effect () -> Unit) -> v.View =
+fn seg(text: String, on: Bool, f: effect () -> Unit) -> v.ViewNode =
   label(text, 12.0, if on then pal.text else pal.faint)
     |> v.px(10.0) |> v.h(26.0) |> v.center() |> v.rounded(6.0)
     |> v.bg(if on then c(pal.bg) else snaidhm.rgba(0.0, 0.0, 0.0, 0.0))
     |> v.border(1.0, c(if on then pal.border else pal.panel))
     |> v.on_click(f) |> v.role(3) |> v.label(text)
 
-fn mode_switch() -> v.View = {
+fn mode_switch() -> v.ViewNode = {
   let fresh = ai.writes_new()
   v.row([
     seg("Edit project", not fresh, () => ai.set_mode(false)),
@@ -426,7 +426,7 @@ fn mode_switch() -> v.View = {
   ]) |> v.gap(2.0) |> v.padding(2.0) |> v.rounded(8.0) |> v.bg(c(pal.raised)) |> v.role(2) |> v.label("AI mode")
 }
 
-fn prompt_box(width: Float) -> v.View = {
+fn prompt_box(width: Float) -> v.ViewNode = {
   let busy = ai.busy()
   let field = ed.field("ai-prompt", () => { ...ai.prompt_field, placeholder: ai.placeholder() }, (e) => ai.set_prompt_field(e), code_theme())
     |> v.h(38.0) |> v.grow(1.0) |> v.rounded(8.0) |> v.clip() |> v.label("Prompt")
@@ -442,7 +442,7 @@ fn prompt_box(width: Float) -> v.View = {
   ]) |> v.gap(8.0) |> v.padding(10.0) |> v.border(1.0, c(pal.border)) |> v.bg(c(pal.panel))
 }
 
-fn ai_panel(narrow: Bool, width: Float) -> v.View = {
+fn ai_panel(narrow: Bool, width: Float) -> v.ViewNode = {
   let head = v.row([
     icon("sparkle", 16.0, pal.accent_light),
     label("AI", 14.0, pal.text) |> v.bold(),
@@ -453,7 +453,7 @@ fn ai_panel(narrow: Bool, width: Float) -> v.View = {
       |> v.px(8.0) |> v.h(30.0) |> v.rounded(6.0) |> v.on_click(() => ai.new_chat()) |> v.role(3) |> v.label("New session"),
     icon_button("close", pal.muted, "Close AI", () => ai.close()),
   ]) |> v.gap(4.0) |> v.align(v.Middle) |> v.px(12.0) |> v.h(44.0) |> v.border(1.0, c(pal.border))
-  var parts: List[v.View] = [head]
+  var parts: List[v.ViewNode] = [head]
   if ai.show_settings() then list.push(parts, settings_card(width - 48.0) |> v.margin(12.0)) else ()
   list.push(parts, conversation(width))
   if ai.has_key() then list.push(parts, prompt_box(width)) else ()
@@ -466,13 +466,13 @@ fn ai_panel(narrow: Bool, width: Float) -> v.View = {
 }
 
 // Dims the playground behind the phone AI sheet; a tap closes the sheet.
-fn backdrop() -> v.View =
+fn backdrop() -> v.ViewNode =
   v.empty() |> v.absolute() |> v.top(0.0) |> v.left(0.0) |> v.right(0.0) |> v.bottom(0.0)
     |> v.bg(snaidhm.rgba(0.02, 0.04, 0.063, 0.6)) |> v.on_click(() => ai.close())
 
 // ── File tabs ──
 
-fn tab_view(i: Int, in_header: Bool) -> v.View = {
+fn tab_view(i: Int, in_header: Bool) -> v.ViewNode = {
   let t = st.tabs[i]
   let on = i == st.active
   let errs = list.len(list.filter(t.ed.diags, (d) => d.severity == 0))
@@ -486,7 +486,7 @@ fn tab_view(i: Int, in_header: Bool) -> v.View = {
       })
   else {
     let fg = if in_header then (if on then pal.header_text else pal.header_sub) else (if on then pal.text else pal.muted)
-    var parts: List[v.View] = [label(t.name, 13.0, fg)]
+    var parts: List[v.ViewNode] = [label(t.name, 13.0, fg)]
     if errs > 0 then list.push(parts, v.empty() |> v.size(6.0, 6.0) |> v.rounded(3.0) |> v.bg(c(pal.stop))) else ()
     if list.len(st.tabs) > 1 and t.name != st.ENTRY then
       list.push(parts, label("×", 13.0, pal.faint) |> v.px(3.0) |> v.on_click(() => st.close_tab(i)) |> v.label("Close " + t.name))
@@ -499,12 +499,12 @@ fn tab_view(i: Int, in_header: Bool) -> v.View = {
   }
 }
 
-fn new_file(in_header: Bool) -> v.View =
+fn new_file(in_header: Bool) -> v.ViewNode =
   label("+", 16.0, if in_header then pal.header_sub else pal.muted) |> v.px(10.0) |> v.h(if in_header then 32.0 else 34.0) |> v.center()
     |> v.rounded(7.0) |> v.on_click(() => st.add_tab()) |> v.role(3) |> v.label("New file")
 
-fn tab_bar() -> v.View = {
-  var items: List[v.View] = []
+fn tab_bar() -> v.ViewNode = {
+  var items: List[v.ViewNode] = []
   for i in 0..<list.len(st.tabs) { list.push(items, tab_view(i, false)) }
   list.push(items, new_file(false))
   v.row(items) |> v.h(34.0) |> v.bg(c(pal.panel)) |> v.clip() |> v.role(9)
@@ -525,20 +525,20 @@ fn put_text(s: String) -> Unit = st.set_current(ed.insert(st.current(), s))
 let keep_press_key = press_key
 let keep_put_text = put_text
 
-fn key_button(text: String, name: String, f: effect () -> Unit) -> v.View =
+fn key_button(text: String, name: String, f: effect () -> Unit) -> v.ViewNode =
   v.row([label(text, 16.0, pal.text)]) |> v.justify(v.Center) |> v.align(v.Middle) |> v.h(40.0) |> v.grow(1.0) |> v.rounded(6.0)
     |> v.bg(c(pal.raised)) |> v.border(1.0, c(pal.border))
     |> v.on_click(f) |> v.role(3) |> v.label(name)
 
-fn key_bar() -> v.View = {
-  var top: List[v.View] = [
+fn key_bar() -> v.ViewNode = {
+  var top: List[v.ViewNode] = [
     key_button("Tab", "Tab key", () => press_key(2)),
     key_button("←", "Left arrow", () => press_key(10)),
     key_button("↑", "Up arrow", () => press_key(12)),
     key_button("↓", "Down arrow", () => press_key(13)),
     key_button("→", "Right arrow", () => press_key(11)),
   ]
-  var bottom: List[v.View] = []
+  var bottom: List[v.ViewNode] = []
   for sym in ["(", ")", "{", "}", "[", "]"] { list.push(top, key_button(sym, "Insert " + sym, () => put_text(sym))) }
   for sym in ["\"", "=", "|>", "=>", ":", ".", ",", "_", "+", "-", "<", ">"] { list.push(bottom, key_button(sym, "Insert " + sym, () => put_text(sym))) }
   v.col([v.row(top) |> v.gap(4.0), v.row(bottom) |> v.gap(4.0)]) |> v.gap(4.0) |> v.px(4.0) |> v.py(4.0)
@@ -547,8 +547,8 @@ fn key_bar() -> v.View = {
 
 // ── Editor + problems ──
 
-fn editor_pane() -> v.View = {
-  var parts: List[v.View] = [
+fn editor_pane() -> v.ViewNode = {
+  var parts: List[v.ViewNode] = [
     ed.view("editor", () => st.current(), (e) => st.set_current(e), code_theme()) |> v.grow(1.0) |> v.label("Code editor"),
   ]
   if st.problems > 0 then
@@ -564,7 +564,7 @@ fn editor_pane() -> v.View = {
 
 // ── Output panel ──
 
-fn out_tab(i: Int, name: String) -> v.View = {
+fn out_tab(i: Int, name: String) -> v.ViewNode = {
   let on = st.out_tab == i
   label(name, 12.0, if on then pal.text else pal.muted)
     |> v.px(12.0) |> v.h(32.0) |> v.center()
@@ -580,7 +580,7 @@ fn out_tab(i: Int, name: String) -> v.View = {
 // canvas over this rect. Native: the program renders offscreen and we draw
 // its texture here, forwarding input (pointer coordinates are already
 // relative to the view) and its IME caret.
-fn gui_view() -> v.View =
+fn gui_view() -> v.ViewNode =
   v.custom("gui", (x, y, w, h) => {
     let k = almide_ui.pixel_scale()
     snaidhm.fill(x * k, y * k, w * k, h * k, 0.0, c(pal.panel))
@@ -596,7 +596,7 @@ fn gui_view() -> v.View =
     |> v.on_key((phase, code, mods) => st.gui_event(6, phase, code, float.from(mods), 0.0, 0.0, 0.0))
     |> v.on_text((kind, s, cur) => st.gui_text(kind, s, cur))
 
-fn picture_view() -> v.View = {
+fn picture_view() -> v.ViewNode = {
   let p = st.picture
   if st.gui_running then gui_view()
   else if p.kind == visual.Html then v.col([html.render(p.text, c(pal.text))]) |> v.grow(1.0) |> v.clip()
@@ -616,13 +616,13 @@ fn picture_view() -> v.View = {
   }) |> v.grow(1.0) |> v.role(13) |> v.label("Visual output")
 }
 
-fn output_pane() -> v.View = {
+fn output_pane() -> v.ViewNode = {
   let body =
     if st.out_tab == 0 then ed.view("output", () => st.out, (e) => st.set_out(e), code_theme()) |> v.grow(1.0) |> v.label("Program output")
     else if st.out_tab == 1 then picture_view()
     else if st.out_tab == 2 then ed.view("rust", () => st.rust_view, (e) => st.set_rust_view(e), code_theme()) |> v.grow(1.0) |> v.label("Generated Rust")
     else ed.view("ast", () => st.ast_view, (e) => st.set_ast_view(e), code_theme()) |> v.grow(1.0) |> v.label("Syntax tree")
-  var tabs: List[v.View] = [out_tab(0, "Output"), out_tab(1, "Visual")]
+  var tabs: List[v.ViewNode] = [out_tab(0, "Output"), out_tab(1, "Visual")]
   if not list.contains(st.hidden, "rust") then list.push(tabs, out_tab(2, "Rust")) else ()
   if not list.contains(st.hidden, "ast") then list.push(tabs, out_tab(3, "AST")) else ()
   v.col([
@@ -633,7 +633,7 @@ fn output_pane() -> v.View = {
 
 // ── Status bar ──
 
-fn status_bar(narrow: Bool) -> v.View = {
+fn status_bar(narrow: Bool) -> v.ViewNode = {
   // narrow screens keep the status and drop the version string
   var right = if narrow then "" else st.version_text
   if st.compile_ms >= 0 then right = "compiled in " + int.to_string(st.compile_ms) + " ms" + (if right == "" then "" else " · " + right) else ()
@@ -649,7 +649,7 @@ fn status_bar(narrow: Bool) -> v.View = {
 // when there is none).
 fn can_fix() -> Bool = not st.embed and not st.running and not st.last_run_ok and st.last_run_error != "" and not ai.busy()
 
-fn fix_button() -> v.View =
+fn fix_button() -> v.ViewNode =
   if can_fix() then
     v.row([icon("sparkle", 12.0, pal.on_accent), label("Fix with AI", 12.0, pal.on_accent) |> v.bold()])
       |> v.gap(5.0) |> v.align(v.Middle) |> v.px(10.0) |> v.h(22.0) |> v.rounded(11.0) |> v.bg(c(pal.accent))
@@ -658,8 +658,8 @@ fn fix_button() -> v.View =
 
 // ── Examples menu ──
 
-fn examples_menu(narrow: Bool) -> v.View = {
-  var rows: List[v.View] = []
+fn examples_menu(narrow: Bool) -> v.ViewNode = {
+  var rows: List[v.ViewNode] = []
   for cat in st.categories {
     list.push(rows, label(cat.title, 11.0, pal.faint) |> v.bold() |> v.pad(10.0, 12.0, 4.0, 12.0))
     for e in cat.examples {
@@ -678,7 +678,7 @@ fn examples_menu(narrow: Bool) -> v.View = {
 
 // ── Root ──
 
-pub fn root() -> v.View = {
+pub fn root() -> v.ViewNode = {
   let light = st.is_light()
   pal = if light then light_pal() else dark_pal()
   almide_ui.set_background(c(pal.bg))
@@ -699,7 +699,7 @@ pub fn root() -> v.View = {
   let body =
     if narrow then (if st.mobile_output then output_pane() else editor_pane())
     else {
-      var cols: List[v.View] = [editor_pane(), rule]
+      var cols: List[v.ViewNode] = [editor_pane(), rule]
       if ai_instead then list.push(cols, ai_panel(false, ai_w))
       else {
         list.push(cols, output_pane() |> v.w(float.max(320.0, (vw - (if ai_beside then ai_w else 0.0)) * 0.42)) |> v.grow(0.0))
@@ -708,7 +708,7 @@ pub fn root() -> v.View = {
       v.row(cols) |> v.grow(1.0)
     }
   let header_shown = not (st.embed and list.contains(st.hidden, "header"))
-  var parts: List[v.View] = []
+  var parts: List[v.ViewNode] = []
   if header_shown then {
     list.push(parts, header(narrow))
     list.push(parts, v.empty() |> v.h(1.0) |> v.bg(c(pal.header_line)))
