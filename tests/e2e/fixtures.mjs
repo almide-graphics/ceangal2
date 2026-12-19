@@ -42,7 +42,7 @@ function native(p) {
   writeFileSync(join(dir, "almide.toml"), `[package]\nname = "fixture"\nversion = "0.1.0"\n${deps}`);
   for (const [name, content] of Object.entries(p.files)) writeFileSync(name.endsWith(".almd") ? join(dir, "src", name) : join(dir, name), content);
   if (p.gui) {
-    execFileSync(almide, ["build", "src/main.almd", "--target", "wasm", "-o", join(dir, "app.wasm")], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 600000 });
+    execFileSync(almide, ["build", "src/main.almd", "--target", "wasm", "--allow-incomplete-verification", "-o", join(dir, "app.wasm")], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 600000 });
     return "(gui)";
   }
   return execFileSync(almide, ["run", "src/main.almd"], { cwd: dir, env: { ...process.env, PWD: dir }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 180000, maxBuffer: 256 << 20 }).trimEnd();

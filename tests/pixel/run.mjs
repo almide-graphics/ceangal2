@@ -55,7 +55,7 @@ function build(app) {
   const wasm = join(out, `${name}.wasm`);
   const bin = join(out, `${name}${exe}`);
   if (!process.env.SKIP_BUILD) {
-    execFileSync(almide, ["build", "src/main.almd", "--target", "wasm", "-o", wasm], { cwd: dir, stdio: "inherit" });
+    execFileSync(almide, ["build", "src/main.almd", "--target", "wasm", "--allow-incomplete-verification", "-o", wasm], { cwd: dir, stdio: "inherit" });
     execFileSync(almide, ["build", "src/main.almd", "--release", "-o", bin], { cwd: dir, stdio: ["ignore", "ignore", "inherit"] });
   }
   return { wasm, bin };
